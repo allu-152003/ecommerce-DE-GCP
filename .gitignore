@@ -1,0 +1,40 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*application_default_credentials.json
+*.pem
+*.key
+*service-account*.json
+credentials/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Airflow runtime
+airflow-etl/logs/
+airflow-etl/plugins/__pycache__/
+airflow-etl/config/airflow.cfg
+airflow-etl/dags/output/
+airflow-etl/dags/__pycache__/
+
+# Generated / temporary data
+*.parquet
+*.csv
+*.avro
+*.orc
+data/
+temporary_batches/
+
+# Notebook runtime
+.ipynb_checkpoints/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

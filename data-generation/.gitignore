@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+*.pyc
+data/temporary_batches/*
+!data/temporary_batches/.gitkeep
+logs/*
+!logs/.gitkeep

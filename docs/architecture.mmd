@@ -1,0 +1,18 @@
+flowchart TD
+    SQL[(SQL Server<br/>4 source databases / 40 business tables)]
+    AIR[Docker + Apache Airflow 3.4<br/>ETL extraction and incremental load]
+    BR[(GCS Bronze<br/>Raw Snappy Parquet)]
+    DP[Dataproc Spark cluster<br/>PySpark transformations]
+    SI[(GCS Silver<br/>Delta Lake tables)]
+    BL[BigLake external staging tables<br/>Read Silver Delta snapshots]
+    GO[(BigQuery Gold<br/>Native fact and dimension tables)]
+    MB[Metabase<br/>Analytics and dashboards]
+
+    SQL --> AIR --> BR --> DP --> SI --> BL --> GO --> MB
+
+    classDef source fill:#e8f2ff,stroke:#3777b8,color:#123;
+    classDef process fill:#fff2d9,stroke:#bd8523,color:#321;
+    classDef storage fill:#e9f8ee,stroke:#398653,color:#132;
+    class SQL,AIR,BR,DP,SI,BL,GO,MB source
+    class DP process
+    class BR,SI,GO storage

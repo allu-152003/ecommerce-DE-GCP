@@ -1,0 +1,4 @@
+flowchart LR
+  B[(GCS Bronze<br/>Parquet)] --> DP[Dataproc Spark<br/>PySpark jobs]
+  DP --> S[(GCS Silver<br/>Delta Lake)]
+  S --> Q[Quality checks<br/>counts · keys · watermarks]

@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph WIN[Windows host]
+    SQL[(SQL Server Express)]
+    ADC[Google ADC credentials]
+  end
+  subgraph DOCKER[Docker Compose / Airflow 3.4]
+    API[API server / UI]
+    SCH[Scheduler + DAG processor]
+    WK[Celery worker<br/>MsSqlHook + pandas + PyArrow + GCSHook]
+  end
+  GCS[(GCS Bronze<br/>Snappy Parquet)]
+  SQL -->|host.docker.internal : verified TCP port| WK
+  ADC -->|read-only ADC mount| WK
+  API --> SCH --> WK --> GCS

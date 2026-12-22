@@ -1,0 +1,6 @@
+flowchart LR
+  S[(GCS Silver Delta)] --> BL[BigLake external staging]
+  BL --> D[(BigQuery dimensions<br/>SCD Type 1 / Type 2)]
+  BL --> F[(BigQuery facts)]
+  D --> BI[Metabase]
+  F --> BI
