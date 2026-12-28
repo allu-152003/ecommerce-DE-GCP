@@ -2,7 +2,7 @@
 -- Project: PROJECT_ID
 -- Dataset: ecommerce_external | Region: asia-south1
 -- BigLake connection: PROJECT_ID.asia-south1.ecommerce_gcs_connection
--- GCS Silver root: gs://ecommerce-data-lake-shaik-2026/silver/
+-- GCS Silver root: gs://BUCKET_NAME/silver/
 -- Creates 40 external tables and runs a LIMIT 10 validation query for each.
 
 -- ============================================================
@@ -17,7 +17,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/oms_db/marketplaces'
+    'gs://BUCKET_NAME/silver/oms_db/marketplaces'
   ]
 );
 
@@ -34,7 +34,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/oms_db/sellers'
+    'gs://BUCKET_NAME/silver/oms_db/sellers'
   ]
 );
 
@@ -51,7 +51,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/oms_db/customers'
+    'gs://BUCKET_NAME/silver/oms_db/customers'
   ]
 );
 
@@ -68,7 +68,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/oms_db/customer_addresses'
+    'gs://BUCKET_NAME/silver/oms_db/customer_addresses'
   ]
 );
 
@@ -85,7 +85,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/oms_db/categories'
+    'gs://BUCKET_NAME/silver/oms_db/categories'
   ]
 );
 
@@ -102,7 +102,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/oms_db/products'
+    'gs://BUCKET_NAME/silver/oms_db/products'
   ]
 );
 
@@ -119,7 +119,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/oms_db/seller_listings'
+    'gs://BUCKET_NAME/silver/oms_db/seller_listings'
   ]
 );
 
@@ -136,7 +136,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/oms_db/orders'
+    'gs://BUCKET_NAME/silver/oms_db/orders'
   ]
 );
 
@@ -153,7 +153,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/oms_db/order_items'
+    'gs://BUCKET_NAME/silver/oms_db/order_items'
   ]
 );
 
@@ -170,7 +170,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/oms_db/order_status_history'
+    'gs://BUCKET_NAME/silver/oms_db/order_status_history'
   ]
 );
 
@@ -187,7 +187,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/oms_db/replacement_return_requests'
+    'gs://BUCKET_NAME/silver/oms_db/replacement_return_requests'
   ]
 );
 
@@ -208,7 +208,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/payment_methods'
+    'gs://BUCKET_NAME/silver/payment_db/payment_methods'
   ]
 );
 
@@ -225,7 +225,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/payment_transactions'
+    'gs://BUCKET_NAME/silver/payment_db/payment_transactions'
   ]
 );
 
@@ -242,7 +242,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/payment_attempts'
+    'gs://BUCKET_NAME/silver/payment_db/payment_attempts'
   ]
 );
 
@@ -259,7 +259,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/cod_collection_records'
+    'gs://BUCKET_NAME/silver/payment_db/cod_collection_records'
   ]
 );
 
@@ -276,7 +276,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/fund_accounts'
+    'gs://BUCKET_NAME/silver/payment_db/fund_accounts'
   ]
 );
 
@@ -293,7 +293,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/fund_account_transactions'
+    'gs://BUCKET_NAME/silver/payment_db/fund_account_transactions'
   ]
 );
 
@@ -310,7 +310,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/rcn_records'
+    'gs://BUCKET_NAME/silver/payment_db/rcn_records'
   ]
 );
 
@@ -327,7 +327,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/bank_statement_headers'
+    'gs://BUCKET_NAME/silver/payment_db/bank_statement_headers'
   ]
 );
 
@@ -344,7 +344,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/bank_statement_lines'
+    'gs://BUCKET_NAME/silver/payment_db/bank_statement_lines'
   ]
 );
 
@@ -361,7 +361,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/refunds'
+    'gs://BUCKET_NAME/silver/payment_db/refunds'
   ]
 );
 
@@ -378,7 +378,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/commission_rules'
+    'gs://BUCKET_NAME/silver/payment_db/commission_rules'
   ]
 );
 
@@ -395,7 +395,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/seller_settlement_batches'
+    'gs://BUCKET_NAME/silver/payment_db/seller_settlement_batches'
   ]
 );
 
@@ -412,7 +412,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/seller_settlement_lines'
+    'gs://BUCKET_NAME/silver/payment_db/seller_settlement_lines'
   ]
 );
 
@@ -429,7 +429,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/payment_db/seller_payout_transactions'
+    'gs://BUCKET_NAME/silver/payment_db/seller_payout_transactions'
   ]
 );
 
@@ -450,7 +450,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/warehouse_db/warehouses'
+    'gs://BUCKET_NAME/silver/warehouse_db/warehouses'
   ]
 );
 
@@ -467,7 +467,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/warehouse_db/inventory'
+    'gs://BUCKET_NAME/silver/warehouse_db/inventory'
   ]
 );
 
@@ -484,7 +484,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/warehouse_db/inventory_movements'
+    'gs://BUCKET_NAME/silver/warehouse_db/inventory_movements'
   ]
 );
 
@@ -501,7 +501,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/warehouse_db/warehouse_orders'
+    'gs://BUCKET_NAME/silver/warehouse_db/warehouse_orders'
   ]
 );
 
@@ -518,7 +518,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/warehouse_db/picking_packing'
+    'gs://BUCKET_NAME/silver/warehouse_db/picking_packing'
   ]
 );
 
@@ -535,7 +535,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/warehouse_db/shipments'
+    'gs://BUCKET_NAME/silver/warehouse_db/shipments'
   ]
 );
 
@@ -552,7 +552,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/warehouse_db/shipment_tracking_events'
+    'gs://BUCKET_NAME/silver/warehouse_db/shipment_tracking_events'
   ]
 );
 
@@ -573,7 +573,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/logistics_db/logistics_partners'
+    'gs://BUCKET_NAME/silver/logistics_db/logistics_partners'
   ]
 );
 
@@ -590,7 +590,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/logistics_db/partner_service_areas'
+    'gs://BUCKET_NAME/silver/logistics_db/partner_service_areas'
   ]
 );
 
@@ -607,7 +607,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/logistics_db/logistics_shipments'
+    'gs://BUCKET_NAME/silver/logistics_db/logistics_shipments'
   ]
 );
 
@@ -624,7 +624,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/logistics_db/delivery_attempts'
+    'gs://BUCKET_NAME/silver/logistics_db/delivery_attempts'
   ]
 );
 
@@ -641,7 +641,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/logistics_db/cod_collections'
+    'gs://BUCKET_NAME/silver/logistics_db/cod_collections'
   ]
 );
 
@@ -658,7 +658,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/logistics_db/cod_remittances'
+    'gs://BUCKET_NAME/silver/logistics_db/cod_remittances'
   ]
 );
 
@@ -675,7 +675,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/logistics_db/reverse_logistics'
+    'gs://BUCKET_NAME/silver/logistics_db/reverse_logistics'
   ]
 );
 
@@ -692,7 +692,7 @@ WITH CONNECTION
 OPTIONS (
   format = 'DELTA_LAKE',
   uris = [
-    'gs://ecommerce-data-lake-shaik-2026/silver/logistics_db/logistics_invoices'
+    'gs://BUCKET_NAME/silver/logistics_db/logistics_invoices'
   ]
 );
 
