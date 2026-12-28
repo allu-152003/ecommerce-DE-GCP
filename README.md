@@ -24,6 +24,10 @@ The simulated marketplace has four operational SQL Server databases:
 
 A single customer order can touch all four systems. The project brings those related records into a common analytics platform so business users can investigate order performance, payment reconciliation, seller profitability, inventory, delivery and returns.
 
+For a detailed explanation of the project, including the business problem, objectives, architecture, data flow, technologies, and implementation details, refer to:
+
+👉 **[Read the Complete Project Overview](Project-Overview.md)**
+
 ### Business problems this project explores
 
 | Business problem | Questions the platform is designed to answer |
