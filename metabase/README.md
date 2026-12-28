@@ -61,3 +61,9 @@ Google recommends avoiding long-lived service-account keys where an approved key
 - [Google Cloud: create and delete service-account keys](https://cloud.google.com/iam/docs/keys-create-delete)
 - [Google Cloud: service-account key best practices](https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys)
 - [Google Cloud: BigQuery IAM roles](https://cloud.google.com/bigquery/docs/access-control)
+
+## 📊 Metabase Dashboard Documentation
+
+For the complete documentation of all four Metabase dashboards, including SQL queries, KPIs, and visualization details:
+
+👉 [View Metabase Dashboard Documentation](Metabase_All_4_Ecommerce_Dashboards.md)
