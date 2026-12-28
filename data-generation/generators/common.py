@@ -1,11 +1,12 @@
-import random, shutil
+import random, shutil, uuid
 from datetime import datetime,timedelta
 from faker import Faker
 import numpy as np
 from config.config import *
 import config.config as cfg
 from loaders.bulk_loader import connect, write_parquet_batch, parquet_to_sql
-fake=Faker("en_IN"); random.seed(RANDOM_SEED); np.random.seed(RANDOM_SEED)
+fake=Faker("en_IN"); fake.seed_instance(RANDOM_SEED)
+random.seed(RANDOM_SEED); np.random.seed(RANDOM_SEED)
 
 def run_sql_file(path):
     """Execute SQL Server batches in autocommit mode (CREATE DATABASE requires it)."""
@@ -29,12 +30,12 @@ def insert_parquet(db,table,columns,rows,tag):
     for row in rows:
         batch.append(tuple(row))
         if len(batch)>=BATCH_SIZE:
-            p=temp/f"{tag}_{n:08d}.parquet"
+            p=temp/f"{tag}_{uuid.uuid4().hex[:8]}_{n:08d}.parquet"
             write_parquet_batch(batch,columns,p)
             parquet_to_sql(db,table,p,columns,delete_after_success=True)
             n+=1; batch.clear()
     if batch:
-        p=temp/f"{tag}_{n:08d}.parquet"
+        p=temp/f"{tag}_{uuid.uuid4().hex[:8]}_{n:08d}.parquet"
         write_parquet_batch(batch,columns,p)
         parquet_to_sql(db,table,p,columns,delete_after_success=True)
         n+=1
@@ -70,7 +71,15 @@ def master_oms():
     if not existing_count(db,"customers"):
         def customers():
             for i in range(1,MASTER_CUSTOMERS+1):
-                yield (i,fake.first_name(),fake.last_name(),fake.email(),fake.phone_number()[:25],date_time(),"ACTIVE",None)
+                missing_email = random.random() < DIRTY_RATES["null"]
+                missing_phone = random.random() < DIRTY_RATES["null"]
+                quality_flags = []
+                if missing_email: quality_flags.append("MISSING_EMAIL")
+                if missing_phone: quality_flags.append("MISSING_PHONE")
+                yield (i,fake.first_name(),fake.last_name(),
+                       None if missing_email else fake.email(),
+                       None if missing_phone else fake.phone_number()[:25],
+                       date_time(),"ACTIVE","|".join(quality_flags) or None)
         insert_parquet(db,"customers",["customer_id","first_name","last_name","email","phone","registration_date","customer_status","data_quality_flag"],customers(),"customers")
     if not existing_count(db,"customer_addresses"):
         def addresses():

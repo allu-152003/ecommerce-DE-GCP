@@ -1,6 +1,6 @@
 # Temporary Parquet file lifecycle
 
-Each generator creates bounded Parquet batches in `data/temporary_batches/`.
+Each generator creates bounded Parquet batches with unique filenames in `data/temporary_batches/`, so a retained failed batch is not silently overwritten by a later attempt.
 For each batch, the loader:
 1. writes the generated rows to a Parquet file;
 2. reads the Parquet file in bounded row groups;

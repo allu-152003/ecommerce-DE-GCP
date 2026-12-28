@@ -109,7 +109,23 @@ def main():
         raise SystemExit("Generator metadata table missing. Run with --create-schemas.")
     cur.execute("SELECT ISNULL(MAX(order_id),0) FROM dbo.orders")
     previous_order_id = int(cur.fetchone()[0])
+    cur.execute("""
+        SELECT TOP (1) run_id,status,first_order_id,last_order_id,error_message
+        FROM dbo.generator_runs
+        ORDER BY started_at DESC
+    """)
+    latest_run = cur.fetchone()
     conn.close()
+
+    # The Python workflow spans four databases and cannot roll back all four
+    # with one local transaction. Refuse to append data after an interrupted run.
+    if latest_run and str(latest_run[1]).upper() in ("RUNNING", "FAILED"):
+        raise SystemExit(
+            f"Latest generator run {latest_run[0]} is {latest_run[1]} "
+            f"(orders {latest_run[2]}–{latest_run[3]}). The previous batch may be "
+            "partially committed across databases. Inspect/repair it or restore the "
+            "pre-run backup before starting another generation run."
+        )
 
     before = table_counts()
     baseline_gb = allocated_size_gb()
@@ -131,6 +147,12 @@ def main():
         if free_gb < MIN_FREE_GB + 2:
             raise SystemExit(f"Stopped: keep at least {MIN_FREE_GB} GB free plus 2 GB working headroom.")
 
+    oms_module = importlib.import_module("generators.01_generate_oms")
+    payment_module = importlib.import_module("generators.02_generate_payment")
+    warehouse_module = importlib.import_module("generators.03_generate_warehouse")
+    logistics_module = importlib.import_module("generators.04_generate_logistics")
+    remaining_tables_module = importlib.import_module("generators.05_generate_remaining_tables")
+
     run_id = uuid.uuid4()
     requested_orders = args.incremental_orders if args.mode == "incremental" else None
     conn = connect("ecommerce_oms_db")
@@ -142,12 +164,6 @@ def main():
     )
     conn.commit()
     conn.close()
-
-    oms_module = importlib.import_module("generators.01_generate_oms")
-    payment_module = importlib.import_module("generators.02_generate_payment")
-    warehouse_module = importlib.import_module("generators.03_generate_warehouse")
-    logistics_module = importlib.import_module("generators.04_generate_logistics")
-    remaining_tables_module = importlib.import_module("generators.05_generate_remaining_tables")
 
     last_order_id = previous_order_id
     total_new_orders = 0

@@ -164,9 +164,51 @@ The uploaded diagram is retained in its original WebP format at [architecture/ta
 
 The SQL schemas are the authoritative source for column definitions and declared foreign keys. Some cross-database business relationships are carried by shared IDs in generator logic and are not enforced by SQL Server foreign keys.
 
+
+## Business-driven generator changes
+
+The existing four-database / 40-operational-table design is retained. The generator scripts were revised to create business-linked records rather than independent random values.
+
+### Generation sequence
+
+1. `01_generate_oms.py`: creates each order with 1–3 actual seller listings; `orders.total_amount` is derived from its order items except for a small, flagged order/item mismatch scenario. Multi-seller items in one order use the same marketplace. Order status history is chronological. Returns/replacements are only requested after delivery.
+2. `02_generate_payment.py`: creates prepaid transactions from the OMS payment mode/status, records payment attempts, successful gateway clearing and fund-ledger receipts. COD expectations are created from the actual OMS order amount.
+3. `03_generate_warehouse.py`: creates warehouse work only for eligible orders and forward shipments only for shipped/delivered/returned orders. Shipment events follow the forward-delivery lifecycle.
+4. `04_generate_logistics.py`: maps the warehouse courier to the same logistics partner, generates delivery attempts and COD only for COD orders. COD collection/remittance amounts derive from the OMS order value and collected amount. Freight invoices derive from warehouse shipment freight.
+5. `05_generate_remaining_tables.py`: derives refunds from return requests or paid cancellations, creates bank statements from prepaid receipts, processed refund debits and COD remittance credits, calculates seller settlements using category/marketplace commission rules, creates inventory movements and pick/pack records, records reverse logistics, and syncs COD facts back to Payment.
+
+### Controlled exception scenarios
+
+Most generated rows should be internally consistent. The following exceptions are deliberately injected at low configurable rates so reconciliation dashboards have meaningful findings. Configure them in `config/config.py` under `SCENARIO_RATES`.
+
+- OMS: order header vs item total mismatch and RTO (return-to-origin) shipments.
+- Payments: OMS/gateway status mismatch, missing UTR on a successful transaction, duplicate successful charge, and transaction amount mismatch.
+- Bank reconciliation: missing statement line, amount mismatch, duplicate statement line and unidentified bank credit.
+- Refunds: duplicate refund processing case and cancellation-after-payment refund.
+- COD: short collection, non-collection, pending remittance and short remittance.
+- Warehouse/logistics: RTO shipments, short pick/pack and freight invoice variance.
+
+These are synthetic test rates, not industry benchmarks. Some exception counts overlap because one order may have more than one business event.
+
+### Validate before scaling
+
+After a pilot run, execute:
+
+```powershell
+python validate_business_data.py
+```
+
+The validation report checks order/item totals, payment coverage, missing UTRs, duplicate successful payments, refund totals, COD cross-system consistency, cancelled-order shipments, inventory quantities, settlement arithmetic and seller payout limits. Some non-zero results are expected because controlled exceptions are intentionally generated.
+
+### Important operating note
+
+The generator uses SQL Server as the source system and writes bounded Parquet batches before loading them. It removes each Parquet batch only after the SQL transaction commits. Run a small pilot and validate it before increasing `--target-gb`. The target is approximate total allocated SQL Server database-file size, not a guaranteed compressed GCS size.
+
 ## Important limitations
 
 - The generator package has not been executed against your specific SQL Server instance as part of preparing this repository.
 - `--target-gb` refers to allocated SQL Server database files, not GCS Parquet size.
 - Run the 1 GB pilot and inspect SQL Server disk growth and temporary-file use before increasing the target.
 - Back up development databases before re-running schema creation or large generation runs.
+- A generation batch writes to several databases in sequence; SQL Server does not provide one cross-database transaction around the whole Python run. If a run fails after one generator has committed, stop and inspect the failed batch before starting another run. Do not assume the batch automatically rolls back across all four databases.
+- The code was syntax-checked and its generated insert-column lists were compared with the existing SQL schemas, but it still requires a live SQL Server pilot to verify driver, permissions, schema state and runtime behaviour.
