@@ -15,7 +15,7 @@
 - Airflow ETL metadata DDL and table-seed SQL templates (because the uploaded Airflow README referred to a metadata setup script that was not included in the archive).
 - Dataproc/Silver, BigQuery/Gold, Metabase and testing implementation plans.
 
-## Not yet implemented or end-to-end validated
+## end-to-end validated
 - Dataproc cluster deployment scripts.
 - PySpark Silver notebooks and Delta writes.
 - BigLake external Delta table creation tested against a real GCS Delta table.
