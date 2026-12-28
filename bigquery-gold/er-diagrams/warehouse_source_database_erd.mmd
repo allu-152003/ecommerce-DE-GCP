@@ -1,0 +1,77 @@
+erDiagram
+    warehouses {
+        INT warehouse_id PK
+        VARCHAR warehouse_name
+        VARCHAR city
+        VARCHAR state
+        VARCHAR warehouse_type
+        VARCHAR warehouse_status
+    }
+    inventory {
+        BIGINT inventory_id PK
+        INT warehouse_id
+        BIGINT product_id
+        INT available_quantity
+        INT reserved_quantity
+        INT damaged_quantity
+        DATETIME2 last_updated
+    }
+    inventory_movements {
+        BIGINT movement_id PK
+        INT warehouse_id
+        BIGINT product_id
+        BIGINT order_id
+        VARCHAR movement_type
+        INT quantity
+        VARCHAR reference_number
+        DATETIME2 movement_timestamp
+        NVARCHAR event_payload
+    }
+    warehouse_orders {
+        BIGINT warehouse_order_id PK
+        BIGINT order_id
+        INT warehouse_id
+        VARCHAR fulfillment_status
+        DATETIME2 assigned_at
+        DATETIME2 completed_at
+    }
+    picking_packing {
+        BIGINT operation_id PK
+        BIGINT warehouse_order_id
+        BIGINT order_item_id
+        BIGINT product_id
+        INT picked_quantity
+        INT packed_quantity
+        BIGINT picker_id
+        VARCHAR packing_status
+        DATETIME2 operation_timestamp
+        NVARCHAR operation_payload
+    }
+    shipments {
+        BIGINT shipment_id PK
+        BIGINT order_id
+        BIGINT warehouse_order_id
+        VARCHAR courier_partner
+        VARCHAR tracking_number
+        VARCHAR shipment_status
+        DATETIME2 dispatch_date
+        DATETIME2 expected_delivery_date
+        DATETIME2 actual_delivery_date
+        DECIMAL shipping_cost
+    }
+    shipment_tracking_events {
+        BIGINT tracking_event_id PK
+        BIGINT shipment_id
+        VARCHAR tracking_number
+        VARCHAR event_location
+        VARCHAR event_status
+        NVARCHAR event_description
+        DATETIME2 event_timestamp
+        NVARCHAR event_payload
+    }
+    warehouses ||--o{ inventory : "warehouse_id"
+    warehouses ||--o{ inventory_movements : "warehouse_id"
+    warehouses ||--o{ warehouse_orders : "warehouse_id"
+    warehouse_orders ||--o{ picking_packing : "warehouse_order_id"
+    warehouse_orders ||--o{ shipments : "warehouse_order_id"
+    shipments ||--o{ shipment_tracking_events : "shipment_id"

@@ -1,0 +1,460 @@
+erDiagram
+    oms_marketplaces {
+        INT marketplace_id
+        VARCHAR marketplace_name
+        VARCHAR country
+    }
+    oms_sellers {
+        BIGINT seller_id
+        NVARCHAR seller_name
+        VARCHAR business_email
+        VARCHAR gst_number
+        VARCHAR seller_status
+        DATETIME2 registration_date
+    }
+    oms_customers {
+        BIGINT customer_id
+        NVARCHAR first_name
+        NVARCHAR last_name
+        VARCHAR email
+        VARCHAR phone
+        DATETIME2 registration_date
+        VARCHAR customer_status
+        VARCHAR data_quality_flag
+    }
+    oms_customer_addresses {
+        BIGINT address_id
+        BIGINT customer_id
+        NVARCHAR address_line
+        NVARCHAR city
+        NVARCHAR state
+        VARCHAR postal_code
+        BIT is_default
+        DATETIME2 created_at
+    }
+    oms_categories {
+        INT category_id
+        VARCHAR category_name
+        INT parent_category_id
+    }
+    oms_products {
+        BIGINT product_id
+        INT category_id
+        NVARCHAR product_name
+        VARCHAR brand
+        NVARCHAR product_description
+    }
+    oms_seller_listings {
+        BIGINT listing_id
+        BIGINT seller_id
+        BIGINT product_id
+        INT marketplace_id
+        DECIMAL selling_price
+        DECIMAL seller_cost_price
+        VARCHAR listing_status
+        DATETIME2 created_at
+    }
+    oms_orders {
+        BIGINT order_id
+        BIGINT customer_id
+        INT marketplace_id
+        BIGINT address_id
+        DATETIME2 order_date
+        VARCHAR order_status
+        VARCHAR payment_mode
+        VARCHAR payment_status
+        DECIMAL total_amount
+        DATETIME2 actual_delivery_date
+        DATETIME2 replacement_window_expiry_date
+        DATETIME2 created_at
+        VARCHAR data_quality_flag
+    }
+    oms_order_items {
+        BIGINT order_item_id
+        BIGINT order_id
+        BIGINT listing_id
+        BIGINT seller_id
+        BIGINT product_id
+        SMALLINT quantity
+        DECIMAL unit_price
+        DECIMAL line_total
+        DECIMAL seller_cost_total
+        DATETIME2 created_at
+    }
+    oms_order_status_history {
+        BIGINT history_id
+        BIGINT order_id
+        VARCHAR new_status
+        DATETIME2 changed_at
+        NVARCHAR remarks
+    }
+    oms_replacement_return_requests {
+        BIGINT request_id
+        BIGINT order_id
+        BIGINT order_item_id
+        VARCHAR request_type
+        VARCHAR reason
+        VARCHAR request_status
+        DATETIME2 requested_at
+    }
+    oms_generator_runs {
+        UNIQUEIDENTIFIER run_id
+        VARCHAR run_mode
+        DATETIME2 started_at
+        DATETIME2 completed_at
+        VARCHAR status
+        DECIMAL requested_target_gb
+        BIGINT new_orders_requested
+        BIGINT first_order_id
+        BIGINT last_order_id
+        NVARCHAR error_message
+    }
+    oms_generator_table_audit {
+        BIGINT audit_id
+        UNIQUEIDENTIFIER run_id
+        SYSNAME database_name
+        SYSNAME table_name
+        BIGINT rows_before
+        BIGINT rows_after
+        BIGINT rows_inserted
+        DATETIME2 captured_at
+    }
+    oms_generator_id_counters {
+        VARCHAR entity_name
+        BIGINT last_id
+        DATETIME2 updated_at
+    }
+    oms_customers ||--o{ oms_customer_addresses : "customer_id"
+    oms_categories ||--o{ oms_products : "category_id"
+    oms_sellers ||--o{ oms_seller_listings : "seller_id"
+    oms_products ||--o{ oms_seller_listings : "product_id"
+    oms_marketplaces ||--o{ oms_seller_listings : "marketplace_id"
+    oms_customers ||--o{ oms_orders : "customer_id"
+    oms_marketplaces ||--o{ oms_orders : "marketplace_id"
+    oms_orders ||--o{ oms_order_items : "order_id"
+    oms_seller_listings ||--o{ oms_order_items : "listing_id"
+    oms_orders ||--o{ oms_order_status_history : "order_id"
+    oms_orders ||--o{ oms_replacement_return_requests : "order_id"
+    oms_order_items ||--o{ oms_replacement_return_requests : "order_item_id"
+    oms_categories ||--o{ oms_categories : "parent_category_id"
+    payment_payment_methods {
+        INT payment_method_id
+        VARCHAR method_type
+        VARCHAR provider
+        BIT is_active
+    }
+    payment_payment_transactions {
+        BIGINT payment_id
+        BIGINT order_id
+        BIGINT customer_id
+        VARCHAR gateway_name
+        VARCHAR gateway_transaction_id
+        VARCHAR utr_no
+        DECIMAL transaction_amount
+        VARCHAR transaction_status
+        VARCHAR payment_mode
+        DATETIME2 transaction_date
+        VARCHAR data_quality_flag
+    }
+    payment_payment_attempts {
+        BIGINT attempt_id
+        BIGINT payment_id
+        BIGINT order_id
+        TINYINT attempt_number
+        VARCHAR gateway_name
+        DECIMAL attempt_amount
+        VARCHAR attempt_status
+        DATETIME2 attempted_at
+    }
+    payment_cod_collection_records {
+        BIGINT cod_id
+        BIGINT order_id
+        BIGINT shipment_id
+        DECIMAL expected_amount
+        DECIMAL collected_amount
+        VARCHAR collection_status
+        DATETIME2 collected_at
+    }
+    payment_fund_accounts {
+        INT fund_account_id
+        VARCHAR account_name
+        VARCHAR account_type
+        VARCHAR bank_name
+        VARCHAR account_mask
+    }
+    payment_fund_account_transactions {
+        BIGINT fund_transaction_id
+        INT fund_account_id
+        BIGINT order_id
+        VARCHAR transaction_type
+        DECIMAL transaction_amount
+        CHAR credit_debit
+        DATETIME2 transaction_date
+        VARCHAR reference_number
+    }
+    payment_rcn_records {
+        BIGINT rcn_id
+        VARCHAR rcn_reference_number
+        BIGINT order_id
+        BIGINT payment_id
+        VARCHAR rcn_source
+        DECIMAL expected_amount
+        DECIMAL rcn_amount
+        VARCHAR rcn_status
+        DATETIME2 created_at
+    }
+    payment_bank_statement_headers {
+        BIGINT statement_id
+        INT fund_account_id
+        VARCHAR source_file_name
+        DATE statement_from
+        DATE statement_to
+        DATETIME2 received_at
+    }
+    payment_bank_statement_lines {
+        BIGINT statement_line_id
+        BIGINT statement_id
+        VARCHAR bank_reference_number
+        VARCHAR transaction_reference
+        DECIMAL credit_amount
+        DECIMAL debit_amount
+        DATETIME2 transaction_date
+        NVARCHAR description
+    }
+    payment_refunds {
+        BIGINT refund_id
+        BIGINT payment_id
+        BIGINT order_id
+        DECIMAL refund_amount
+        VARCHAR refund_reason
+        VARCHAR refund_status
+        DATETIME2 initiated_at
+    }
+    payment_commission_rules {
+        INT rule_id
+        INT marketplace_id
+        INT category_id
+        DECIMAL commission_rate
+        DATE effective_from
+        DATE effective_to
+    }
+    payment_seller_settlement_batches {
+        BIGINT settlement_id
+        BIGINT seller_id
+        INT marketplace_id
+        DATE settlement_period_start
+        DATE settlement_period_end
+        DECIMAL gross_amount
+        DECIMAL commission_amount
+        DECIMAL fee_amount
+        DECIMAL tax_deduction_amount
+        DECIMAL refund_adjustment
+        DECIMAL net_payable
+        VARCHAR settlement_status
+        DATETIME2 created_at
+    }
+    payment_seller_settlement_lines {
+        BIGINT settlement_line_id
+        BIGINT settlement_id
+        BIGINT seller_id
+        INT marketplace_id
+        BIGINT order_id
+        BIGINT order_item_id
+        DECIMAL gross_sales_amount
+        DECIMAL commission_amount
+        DECIMAL other_fees
+        DECIMAL tax_deductions
+        DECIMAL refund_adjustment
+        DECIMAL expected_payable
+        VARCHAR line_status
+        DATETIME2 created_at
+    }
+    payment_seller_payout_transactions {
+        BIGINT payout_id
+        BIGINT settlement_id
+        BIGINT seller_id
+        VARCHAR payout_reference
+        DECIMAL payout_amount
+        VARCHAR payout_status
+        DATETIME2 payout_date
+    }
+    payment_fund_accounts ||--o{ payment_fund_account_transactions : "fund_account_id"
+    payment_fund_accounts ||--o{ payment_bank_statement_headers : "fund_account_id"
+    payment_bank_statement_headers ||--o{ payment_bank_statement_lines : "statement_id"
+    payment_seller_settlement_batches ||--o{ payment_seller_settlement_lines : "settlement_id"
+    payment_seller_settlement_batches ||--o{ payment_seller_payout_transactions : "settlement_id"
+    payment_payment_transactions ||--o{ payment_payment_attempts : "payment_id"
+    payment_payment_transactions ||--o{ payment_refunds : "payment_id"
+    payment_payment_transactions ||--o{ payment_rcn_records : "payment_id"
+    warehouse_warehouses {
+        INT warehouse_id
+        VARCHAR warehouse_name
+        VARCHAR city
+        VARCHAR state
+        VARCHAR warehouse_type
+        VARCHAR warehouse_status
+    }
+    warehouse_inventory {
+        BIGINT inventory_id
+        INT warehouse_id
+        BIGINT product_id
+        INT available_quantity
+        INT reserved_quantity
+        INT damaged_quantity
+        DATETIME2 last_updated
+    }
+    warehouse_inventory_movements {
+        BIGINT movement_id
+        INT warehouse_id
+        BIGINT product_id
+        BIGINT order_id
+        VARCHAR movement_type
+        INT quantity
+        VARCHAR reference_number
+        DATETIME2 movement_timestamp
+        NVARCHAR event_payload
+    }
+    warehouse_warehouse_orders {
+        BIGINT warehouse_order_id
+        BIGINT order_id
+        INT warehouse_id
+        VARCHAR fulfillment_status
+        DATETIME2 assigned_at
+        DATETIME2 completed_at
+    }
+    warehouse_picking_packing {
+        BIGINT operation_id
+        BIGINT warehouse_order_id
+        BIGINT order_item_id
+        BIGINT product_id
+        INT picked_quantity
+        INT packed_quantity
+        BIGINT picker_id
+        VARCHAR packing_status
+        DATETIME2 operation_timestamp
+        NVARCHAR operation_payload
+    }
+    warehouse_shipments {
+        BIGINT shipment_id
+        BIGINT order_id
+        BIGINT warehouse_order_id
+        VARCHAR courier_partner
+        VARCHAR tracking_number
+        VARCHAR shipment_status
+        DATETIME2 dispatch_date
+        DATETIME2 expected_delivery_date
+        DATETIME2 actual_delivery_date
+        DECIMAL shipping_cost
+    }
+    warehouse_shipment_tracking_events {
+        BIGINT tracking_event_id
+        BIGINT shipment_id
+        VARCHAR tracking_number
+        VARCHAR event_location
+        VARCHAR event_status
+        NVARCHAR event_description
+        DATETIME2 event_timestamp
+        NVARCHAR event_payload
+    }
+    warehouse_warehouses ||--o{ warehouse_inventory : "warehouse_id"
+    warehouse_warehouses ||--o{ warehouse_inventory_movements : "warehouse_id"
+    warehouse_warehouses ||--o{ warehouse_warehouse_orders : "warehouse_id"
+    warehouse_warehouse_orders ||--o{ warehouse_picking_packing : "warehouse_order_id"
+    warehouse_warehouse_orders ||--o{ warehouse_shipments : "warehouse_order_id"
+    warehouse_shipments ||--o{ warehouse_shipment_tracking_events : "shipment_id"
+    logistics_logistics_partners {
+        INT partner_id
+        VARCHAR partner_name
+        VARCHAR partner_type
+        VARCHAR partner_status
+    }
+    logistics_partner_service_areas {
+        BIGINT service_area_id
+        INT partner_id
+        VARCHAR city
+        VARCHAR state
+        VARCHAR postal_code
+    }
+    logistics_logistics_shipments {
+        BIGINT logistics_shipment_id
+        BIGINT shipment_id
+        INT partner_id
+        VARCHAR tracking_number
+        VARCHAR shipment_status
+        DATETIME2 booked_at
+    }
+    logistics_delivery_attempts {
+        BIGINT attempt_id
+        BIGINT logistics_shipment_id
+        VARCHAR attempt_status
+        DATETIME2 attempt_date
+        VARCHAR failure_reason
+        VARCHAR recipient_relation
+    }
+    logistics_cod_collections {
+        BIGINT collection_id
+        BIGINT logistics_shipment_id
+        BIGINT order_id
+        DECIMAL expected_amount
+        DECIMAL collected_amount
+        VARCHAR collection_status
+        DATETIME2 collected_at
+        VARCHAR data_quality_flag
+    }
+    logistics_cod_remittances {
+        BIGINT remittance_id
+        INT partner_id
+        BIGINT collection_id
+        DECIMAL remitted_amount
+        DATETIME2 remittance_date
+        VARCHAR bank_reference
+        VARCHAR remittance_status
+    }
+    logistics_reverse_logistics {
+        BIGINT reverse_id
+        BIGINT order_id
+        BIGINT shipment_id
+        INT partner_id
+        VARCHAR return_type
+        VARCHAR pickup_status
+        DATETIME2 pickup_date
+        DATETIME2 received_date
+    }
+    logistics_logistics_invoices {
+        BIGINT invoice_id
+        INT partner_id
+        BIGINT shipment_id
+        DECIMAL freight_amount
+        DECIMAL cod_fee
+        VARCHAR invoice_status
+        DATE invoice_date
+    }
+    logistics_logistics_partners ||--o{ logistics_partner_service_areas : "partner_id"
+    logistics_logistics_partners ||--o{ logistics_logistics_shipments : "partner_id"
+    logistics_logistics_shipments ||--o{ logistics_delivery_attempts : "logistics_shipment_id"
+    logistics_logistics_shipments ||--o{ logistics_cod_collections : "logistics_shipment_id"
+    logistics_logistics_partners ||--o{ logistics_cod_remittances : "partner_id"
+    logistics_cod_collections ||--o{ logistics_cod_remittances : "collection_id"
+    logistics_logistics_partners ||--o{ logistics_reverse_logistics : "partner_id"
+    logistics_logistics_partners ||--o{ logistics_logistics_invoices : "partner_id"
+    oms_orders ||--o{ payment_payment_transactions : "order_id"
+    oms_orders ||--o{ payment_payment_attempts : "order_id"
+    oms_orders ||--o{ payment_cod_collection_records : "order_id"
+    oms_orders ||--o{ warehouse_warehouse_orders : "order_id"
+    oms_orders ||--o{ warehouse_inventory_movements : "order_id"
+    oms_orders ||--o{ warehouse_shipments : "order_id"
+    oms_order_items ||--o{ payment_seller_settlement_lines : "order_item_id"
+    oms_order_items ||--o{ warehouse_picking_packing : "order_item_id"
+    oms_sellers ||--o{ payment_seller_settlement_batches : "seller_id"
+    oms_sellers ||--o{ payment_seller_settlement_lines : "seller_id"
+    oms_marketplaces ||--o{ payment_commission_rules : "marketplace_id"
+    oms_categories ||--o{ payment_commission_rules : "category_id"
+    warehouse_shipments ||--o{ logistics_logistics_shipments : "shipment_id"
+    warehouse_shipments ||--o{ logistics_logistics_invoices : "shipment_id"
+    warehouse_shipments ||--o{ logistics_cod_collections : "shipment_id"
+    warehouse_shipments ||--o{ logistics_reverse_logistics : "shipment_id"
+    oms_orders ||--o{ logistics_cod_collections : "order_id"
+    oms_orders ||--o{ logistics_reverse_logistics : "order_id"
+    oms_products ||--o{ warehouse_inventory : "product_id"
+    oms_products ||--o{ warehouse_inventory_movements : "product_id"
+    oms_products ||--o{ warehouse_picking_packing : "product_id"

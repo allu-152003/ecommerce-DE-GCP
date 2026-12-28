@@ -1,0 +1,150 @@
+erDiagram
+    payment_methods {
+        INT payment_method_id PK
+        VARCHAR method_type
+        VARCHAR provider
+        BIT is_active
+    }
+    payment_transactions {
+        BIGINT payment_id PK
+        BIGINT order_id
+        BIGINT customer_id
+        VARCHAR gateway_name
+        VARCHAR gateway_transaction_id
+        VARCHAR utr_no
+        DECIMAL transaction_amount
+        VARCHAR transaction_status
+        VARCHAR payment_mode
+        DATETIME2 transaction_date
+        VARCHAR data_quality_flag
+    }
+    payment_attempts {
+        BIGINT attempt_id PK
+        BIGINT payment_id
+        BIGINT order_id
+        TINYINT attempt_number
+        VARCHAR gateway_name
+        DECIMAL attempt_amount
+        VARCHAR attempt_status
+        DATETIME2 attempted_at
+    }
+    cod_collection_records {
+        BIGINT cod_id PK
+        BIGINT order_id
+        BIGINT shipment_id
+        DECIMAL expected_amount
+        DECIMAL collected_amount
+        VARCHAR collection_status
+        DATETIME2 collected_at
+    }
+    fund_accounts {
+        INT fund_account_id PK
+        VARCHAR account_name
+        VARCHAR account_type
+        VARCHAR bank_name
+        VARCHAR account_mask
+    }
+    fund_account_transactions {
+        BIGINT fund_transaction_id PK
+        INT fund_account_id
+        BIGINT order_id
+        VARCHAR transaction_type
+        DECIMAL transaction_amount
+        CHAR credit_debit
+        DATETIME2 transaction_date
+        VARCHAR reference_number
+    }
+    rcn_records {
+        BIGINT rcn_id PK
+        VARCHAR rcn_reference_number
+        BIGINT order_id
+        BIGINT payment_id
+        VARCHAR rcn_source
+        DECIMAL expected_amount
+        DECIMAL rcn_amount
+        VARCHAR rcn_status
+        DATETIME2 created_at
+    }
+    bank_statement_headers {
+        BIGINT statement_id PK
+        INT fund_account_id
+        VARCHAR source_file_name
+        DATE statement_from
+        DATE statement_to
+        DATETIME2 received_at
+    }
+    bank_statement_lines {
+        BIGINT statement_line_id PK
+        BIGINT statement_id
+        VARCHAR bank_reference_number
+        VARCHAR transaction_reference
+        DECIMAL credit_amount
+        DECIMAL debit_amount
+        DATETIME2 transaction_date
+        NVARCHAR description
+    }
+    refunds {
+        BIGINT refund_id PK
+        BIGINT payment_id
+        BIGINT order_id
+        DECIMAL refund_amount
+        VARCHAR refund_reason
+        VARCHAR refund_status
+        DATETIME2 initiated_at
+    }
+    commission_rules {
+        INT rule_id PK
+        INT marketplace_id
+        INT category_id
+        DECIMAL commission_rate
+        DATE effective_from
+        DATE effective_to
+    }
+    seller_settlement_batches {
+        BIGINT settlement_id PK
+        BIGINT seller_id
+        INT marketplace_id
+        DATE settlement_period_start
+        DATE settlement_period_end
+        DECIMAL gross_amount
+        DECIMAL commission_amount
+        DECIMAL fee_amount
+        DECIMAL tax_deduction_amount
+        DECIMAL refund_adjustment
+        DECIMAL net_payable
+        VARCHAR settlement_status
+        DATETIME2 created_at
+    }
+    seller_settlement_lines {
+        BIGINT settlement_line_id PK
+        BIGINT settlement_id
+        BIGINT seller_id
+        INT marketplace_id
+        BIGINT order_id
+        BIGINT order_item_id
+        DECIMAL gross_sales_amount
+        DECIMAL commission_amount
+        DECIMAL other_fees
+        DECIMAL tax_deductions
+        DECIMAL refund_adjustment
+        DECIMAL expected_payable
+        VARCHAR line_status
+        DATETIME2 created_at
+    }
+    seller_payout_transactions {
+        BIGINT payout_id PK
+        BIGINT settlement_id
+        BIGINT seller_id
+        VARCHAR payout_reference
+        DECIMAL payout_amount
+        VARCHAR payout_status
+        DATETIME2 payout_date
+    }
+    fund_accounts ||--o{ fund_account_transactions : "fund_account_id"
+    fund_accounts ||--o{ bank_statement_headers : "fund_account_id"
+    bank_statement_headers ||--o{ bank_statement_lines : "statement_id"
+    seller_settlement_batches ||--o{ seller_settlement_lines : "settlement_id"
+    seller_settlement_batches ||--o{ seller_payout_transactions : "settlement_id"
+    payment_transactions ||--o{ payment_attempts : "payment_id"
+    payment_transactions ||--o{ refunds : "payment_id"
+    payment_transactions ||--o{ rcn_records : "payment_id"

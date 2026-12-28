@@ -1,0 +1,76 @@
+erDiagram
+    logistics_partners {
+        INT partner_id PK
+        VARCHAR partner_name
+        VARCHAR partner_type
+        VARCHAR partner_status
+    }
+    partner_service_areas {
+        BIGINT service_area_id PK
+        INT partner_id
+        VARCHAR city
+        VARCHAR state
+        VARCHAR postal_code
+    }
+    logistics_shipments {
+        BIGINT logistics_shipment_id PK
+        BIGINT shipment_id
+        INT partner_id
+        VARCHAR tracking_number
+        VARCHAR shipment_status
+        DATETIME2 booked_at
+    }
+    delivery_attempts {
+        BIGINT attempt_id PK
+        BIGINT logistics_shipment_id
+        VARCHAR attempt_status
+        DATETIME2 attempt_date
+        VARCHAR failure_reason
+        VARCHAR recipient_relation
+    }
+    cod_collections {
+        BIGINT collection_id PK
+        BIGINT logistics_shipment_id
+        BIGINT order_id
+        DECIMAL expected_amount
+        DECIMAL collected_amount
+        VARCHAR collection_status
+        DATETIME2 collected_at
+        VARCHAR data_quality_flag
+    }
+    cod_remittances {
+        BIGINT remittance_id PK
+        INT partner_id
+        BIGINT collection_id
+        DECIMAL remitted_amount
+        DATETIME2 remittance_date
+        VARCHAR bank_reference
+        VARCHAR remittance_status
+    }
+    reverse_logistics {
+        BIGINT reverse_id PK
+        BIGINT order_id
+        BIGINT shipment_id
+        INT partner_id
+        VARCHAR return_type
+        VARCHAR pickup_status
+        DATETIME2 pickup_date
+        DATETIME2 received_date
+    }
+    logistics_invoices {
+        BIGINT invoice_id PK
+        INT partner_id
+        BIGINT shipment_id
+        DECIMAL freight_amount
+        DECIMAL cod_fee
+        VARCHAR invoice_status
+        DATE invoice_date
+    }
+    logistics_partners ||--o{ partner_service_areas : "partner_id"
+    logistics_partners ||--o{ logistics_shipments : "partner_id"
+    logistics_shipments ||--o{ delivery_attempts : "logistics_shipment_id"
+    logistics_shipments ||--o{ cod_collections : "logistics_shipment_id"
+    logistics_partners ||--o{ cod_remittances : "partner_id"
+    cod_collections ||--o{ cod_remittances : "collection_id"
+    logistics_partners ||--o{ reverse_logistics : "partner_id"
+    logistics_partners ||--o{ logistics_invoices : "partner_id"
