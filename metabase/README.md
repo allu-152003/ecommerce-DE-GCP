@@ -66,4 +66,4 @@ Google recommends avoiding long-lived service-account keys where an approved key
 
 For the complete documentation of all four Metabase dashboards, including SQL queries, KPIs, and visualization details:
 
-👉 [View Metabase Dashboard Documentation](Metabase_All_4_Ecommerce_Dashboards.md)
+👉 [View Metabase Dashboard Documentation](Metabase_All_7_Ecommerce_Dashboards_README.md)
