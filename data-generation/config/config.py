@@ -1,11 +1,11 @@
 import os
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-SQLSERVER_SERVER=os.getenv("SQLSERVER_SERVER",r"localhost\SQLEXPRESS")
+SQLSERVER_SERVER=os.getenv("SQLSERVER_SERVER",r"replace hostname ")
 ODBC_DRIVER=os.getenv("SQLSERVER_ODBC_DRIVER","ODBC Driver 18 for SQL Server")
 TRUSTED_CONNECTION=True
-SQL_USERNAME=os.getenv("SQLSERVER_USER","allu_sql_server")
-SQL_PASSWORD=os.getenv("SQLSERVER_PASSWORD","Allu@339")
+SQL_USERNAME=os.getenv("SQLSERVER_USER","replace your user name ")
+SQL_PASSWORD=os.getenv("SQLSERVER_PASSWORD","replace your password")
 TRUST_SERVER_CERTIFICATE=True
 START_DATE="2026-11-16"
 END_DATE="2026-11-30"
