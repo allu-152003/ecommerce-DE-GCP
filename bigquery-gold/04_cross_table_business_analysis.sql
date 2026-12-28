@@ -1,6 +1,6 @@
 -- ============================================================================
 -- E-COMMERCE GOLD: CROSS-TABLE BUSINESS ANALYSIS QUERIES
--- Project : project-d4c8338f-55fd-48a5-813
+-- Project : PROJECT_ID
 -- Dataset : ecommerce_gold
 -- Purpose : reusable analytical queries for business reconciliation and
 --           Metabase questions/dashboards.
@@ -27,7 +27,7 @@ WITH order_item_sales AS (
     SUM(line_total) AS item_sales,
     SUM(gross_profit) AS item_gross_profit,
     SUM(quantity) AS units_sold
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_order_items`
+  FROM `PROJECT_ID.ecommerce_gold.fact_order_items`
   GROUP BY order_id, marketplace_key, order_date_key
 )
 SELECT
@@ -40,11 +40,11 @@ SELECT
   SUM(s.item_sales) AS item_sales_amount,
   SUM(s.units_sold) AS units_sold,
   SUM(s.item_gross_profit) AS item_gross_profit
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_orders` o
+FROM `PROJECT_ID.ecommerce_gold.fact_orders` o
 LEFT JOIN order_item_sales s ON s.order_id = o.order_id
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_marketplace` m
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_marketplace` m
   ON m.marketplace_key = o.marketplace_key
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_date` d
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_date` d
   ON d.date_key = o.order_date_key
 GROUP BY d.year, d.month, d.month_name, m.marketplace_name
 ORDER BY d.year, d.month, order_header_amount DESC;
@@ -63,10 +63,10 @@ SELECT
   SUM(f.seller_cost_total) AS seller_cost_amount,
   SUM(f.gross_profit) AS gross_profit,
   SAFE_DIVIDE(SUM(f.gross_profit), SUM(f.line_total)) * 100 AS gross_margin_pct
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_order_items` f
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_product` p
+FROM `PROJECT_ID.ecommerce_gold.fact_order_items` f
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_product` p
   ON p.product_key = f.product_key
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_category` c
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_category` c
   ON c.category_id = p.category_id
 GROUP BY c.category_name, p.product_name, p.brand
 ORDER BY sales_amount DESC;
@@ -87,8 +87,8 @@ SELECT
   SUM(f.seller_cost_total) AS seller_cost,
   SUM(f.gross_profit) AS gross_profit,
   SAFE_DIVIDE(SUM(f.gross_profit), SUM(f.line_total)) * 100 AS gross_margin_pct
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_order_items` f
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_seller` s
+FROM `PROJECT_ID.ecommerce_gold.fact_order_items` f
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_seller` s
   ON s.seller_key = f.seller_key
 GROUP BY s.seller_id, s.seller_name, s.seller_status
 ORDER BY gross_profit DESC;
@@ -108,7 +108,7 @@ WITH payments AS (
       transaction_amount, 0)) AS successful_payment_amount,
     COUNT(*) AS payment_transaction_count,
     STRING_AGG(DISTINCT transaction_status, ', ') AS payment_statuses
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_payment_transactions`
+  FROM `PROJECT_ID.ecommerce_gold.fact_payment_transactions`
   GROUP BY order_id
 )
 SELECT
@@ -130,7 +130,7 @@ SELECT
       THEN 'UNDERPAID_OR_PENDING'
     ELSE 'OVERPAID_OR_DUPLICATE'
   END AS reconciliation_result
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_orders` o
+FROM `PROJECT_ID.ecommerce_gold.fact_orders` o
 LEFT JOIN payments p ON p.order_id = o.order_id
 ORDER BY ABS(payment_difference) DESC;
 
@@ -146,10 +146,10 @@ SELECT
   r.refund_reason,
   COUNT(DISTINCT r.refund_id) AS refund_count,
   SUM(r.refund_amount) AS refund_amount
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_refunds` r
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_orders` o
+FROM `PROJECT_ID.ecommerce_gold.fact_refunds` r
+LEFT JOIN `PROJECT_ID.ecommerce_gold.fact_orders` o
   ON o.order_id = r.order_id
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_marketplace` m
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_marketplace` m
   ON m.marketplace_key = o.marketplace_key
 GROUP BY m.marketplace_name, r.refund_status, r.refund_reason
 ORDER BY refund_amount DESC;
@@ -166,7 +166,7 @@ WITH remittances AS (
     SUM(remitted_amount) AS total_remitted,
     COUNT(*) AS remittance_count,
     STRING_AGG(DISTINCT remittance_status, ', ') AS remittance_statuses
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_cod_remittances`
+  FROM `PROJECT_ID.ecommerce_gold.fact_cod_remittances`
   GROUP BY collection_id
 )
 SELECT
@@ -185,7 +185,7 @@ SELECT
     WHEN r.total_remitted < c.collected_amount THEN 'PARTIALLY_REMITTED'
     ELSE 'REMITTANCE_EXCEEDS_COLLECTION'
   END AS remittance_reconciliation
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_cod_collections` c
+FROM `PROJECT_ID.ecommerce_gold.fact_cod_collections` c
 LEFT JOIN remittances r ON r.collection_id = c.collection_id
 ORDER BY ABS(pending_to_remit) DESC;
 
@@ -201,7 +201,7 @@ WITH payout AS (
     SUM(payout_amount) AS total_paid,
     COUNT(*) AS payout_count,
     STRING_AGG(DISTINCT payout_status, ', ') AS payout_statuses
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_seller_payouts`
+  FROM `PROJECT_ID.ecommerce_gold.fact_seller_payouts`
   GROUP BY settlement_id
 )
 SELECT
@@ -219,11 +219,11 @@ SELECT
   b.net_payable - COALESCE(p.total_paid, 0) AS unpaid_or_overpaid_amount,
   p.payout_count,
   p.payout_statuses
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_seller_settlement_batches` b
+FROM `PROJECT_ID.ecommerce_gold.fact_seller_settlement_batches` b
 LEFT JOIN payout p ON p.settlement_id = b.settlement_id
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_seller` s
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_seller` s
   ON s.seller_key = b.seller_key
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_marketplace` m
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_marketplace` m
   ON m.marketplace_key = b.marketplace_key
 ORDER BY ABS(unpaid_or_overpaid_amount) DESC;
 
@@ -240,7 +240,7 @@ WITH attempts AS (
     COUNT(*) AS delivery_attempt_count,
     COUNTIF(UPPER(attempt_status) IN ('FAILED', 'FAILURE', 'UNSUCCESSFUL'))
       AS failed_attempt_count
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_delivery_attempts`
+  FROM `PROJECT_ID.ecommerce_gold.fact_delivery_attempts`
   GROUP BY logistics_shipment_id
 )
 SELECT
@@ -253,10 +253,10 @@ SELECT
     AS avg_dispatch_to_delivery_hours,
   SUM(COALESCE(a.delivery_attempt_count, 0)) AS delivery_attempts,
   SUM(COALESCE(a.failed_attempt_count, 0)) AS failed_delivery_attempts
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_shipments` s
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_logistics_shipments` ls
+FROM `PROJECT_ID.ecommerce_gold.fact_shipments` s
+LEFT JOIN `PROJECT_ID.ecommerce_gold.fact_logistics_shipments` ls
   ON ls.shipment_id = s.shipment_id
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_logistics_partner` p
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_logistics_partner` p
   ON p.logistics_partner_key = ls.logistics_partner_key
 LEFT JOIN attempts a ON a.logistics_shipment_id = ls.logistics_shipment_id
 GROUP BY p.partner_name
@@ -285,10 +285,10 @@ SELECT
     WHEN i.damaged_quantity > 0 THEN 'DAMAGED_STOCK_PRESENT'
     ELSE 'HEALTHY'
   END AS stock_health
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_inventory_current` i
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_product` p
+FROM `PROJECT_ID.ecommerce_gold.fact_inventory_current` i
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_product` p
   ON p.product_key = i.product_key
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_warehouse` w
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_warehouse` w
   ON w.warehouse_key = i.warehouse_key
 ORDER BY i.available_quantity, i.damaged_quantity DESC;
 
@@ -303,14 +303,14 @@ WITH sold AS (
     COUNT(DISTINCT order_item_id) AS sold_order_items,
     SUM(quantity) AS units_sold,
     SUM(line_total) AS sales_amount
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_order_items`
+  FROM `PROJECT_ID.ecommerce_gold.fact_order_items`
   GROUP BY product_key
 ),
 returned AS (
   SELECT
     product_key,
     COUNT(DISTINCT request_id) AS return_request_count
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_return_requests`
+  FROM `PROJECT_ID.ecommerce_gold.fact_return_requests`
   GROUP BY product_key
 )
 SELECT
@@ -324,9 +324,9 @@ SELECT
   SUM(s.sales_amount) AS sales_amount
 FROM sold s
 LEFT JOIN returned r ON r.product_key = s.product_key
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_product` p
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_product` p
   ON p.product_key = s.product_key
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_category` c
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_category` c
   ON c.category_id = p.category_id
 GROUP BY c.category_name, p.product_name
 ORDER BY return_request_rate_pct DESC;
@@ -345,7 +345,7 @@ SELECT
   SUM(r.rcn_amount) AS reconciled_amount,
   SUM(r.expected_amount - r.rcn_amount) AS total_variance,
   COUNTIF(ABS(r.expected_amount - r.rcn_amount) >= 0.01) AS variance_record_count
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_rcn_records` r
+FROM `PROJECT_ID.ecommerce_gold.fact_rcn_records` r
 GROUP BY r.rcn_source, r.rcn_status
 ORDER BY ABS(total_variance) DESC;
 
@@ -364,8 +364,8 @@ SELECT
   COUNTIF(o.actual_delivery_date IS NOT NULL) AS orders_with_delivery_timestamp,
   COUNTIF(o.replacement_window_expiry_date IS NOT NULL)
     AS orders_with_replacement_expiry
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_orders` o
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_marketplace` m
+FROM `PROJECT_ID.ecommerce_gold.fact_orders` o
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_marketplace` m
   ON m.marketplace_key = o.marketplace_key
 GROUP BY m.marketplace_name, o.order_status, o.payment_status
 ORDER BY order_value DESC;
@@ -385,7 +385,7 @@ WITH bank AS (
     transaction_date,
     SUM(COALESCE(credit_amount, 0)) AS bank_credits,
     SUM(COALESCE(debit_amount, 0)) AS bank_debits
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_bank_statement_lines`
+  FROM `PROJECT_ID.ecommerce_gold.fact_bank_statement_lines`
   GROUP BY fund_account_key, transaction_date
 ),
 ledger AS (
@@ -396,7 +396,7 @@ ledger AS (
       AS ledger_credits,
     SUM(IF(UPPER(credit_debit) = 'DEBIT', transaction_amount, 0))
       AS ledger_debits
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_fund_account_transactions`
+  FROM `PROJECT_ID.ecommerce_gold.fact_fund_account_transactions`
   GROUP BY fund_account_key, transaction_date
 )
 SELECT
@@ -415,7 +415,7 @@ FROM bank b
 FULL OUTER JOIN ledger l
   ON l.fund_account_key = b.fund_account_key
  AND l.transaction_date = b.transaction_date
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_fund_account` fa
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_fund_account` fa
   ON fa.fund_account_key = COALESCE(b.fund_account_key, l.fund_account_key)
 ORDER BY transaction_date DESC, account_name;
 
@@ -434,11 +434,11 @@ SELECT
   b.selling_price - b.seller_cost_price AS unit_gross_profit,
   SAFE_DIVIDE(b.selling_price - b.seller_cost_price, b.selling_price) * 100
     AS unit_gross_margin_pct
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.bridge_seller_listing` b
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_seller` s
+FROM `PROJECT_ID.ecommerce_gold.bridge_seller_listing` b
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_seller` s
   ON s.seller_key = b.seller_key
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_product` p
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_product` p
   ON p.product_key = b.product_key
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_marketplace` m
+LEFT JOIN `PROJECT_ID.ecommerce_gold.dim_marketplace` m
   ON m.marketplace_key = b.marketplace_key
 ORDER BY unit_gross_margin_pct;

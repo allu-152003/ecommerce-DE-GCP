@@ -1,6 +1,6 @@
 -- ================================================================
 -- E-COMMERCE GOLD LAYER: 38 TABLES (12 dimensions/bridge + 26 facts)
--- Project : project-d4c8338f-55fd-48a5-813
+-- Project : PROJECT_ID
 -- Dataset : ecommerce_gold
 -- Region  : asia-south1
 --
@@ -19,7 +19,7 @@
 -- DIMENSIONS + BRIDGE (12)
 -- -------------------------
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_date` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.dim_date` (
   date_key INT64 NOT NULL,
   full_date DATE,
   day INT64,
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_da
   is_weekend BOOL
 );
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_customer` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.dim_customer` (
   customer_key INT64,
   customer_id INT64,
   first_name STRING,
@@ -48,10 +48,10 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_cu
 CLUSTER BY customer_id;
 
 ALTER TABLE
-  `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_customer`
+  `PROJECT_ID.ecommerce_gold.dim_customer`
 ADD COLUMN IF NOT EXISTS full_name STRING;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_customer_address` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.dim_customer_address` (
   address_key INT64,
   address_id INT64,
   customer_id INT64,
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_cu
 )
 CLUSTER BY customer_id, city;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_product` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.dim_product` (
   product_key INT64,
   product_id INT64,
   product_name STRING,
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_pr
 )
 CLUSTER BY product_id, category_id;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_category` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.dim_category` (
   category_key INT64,
   category_id INT64,
   category_name STRING,
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_ca
 )
 CLUSTER BY category_id, parent_category_id;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_seller` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.dim_seller` (
   seller_key INT64,
   seller_id INT64,
   seller_name STRING,
@@ -97,7 +97,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_se
 )
 CLUSTER BY seller_id, seller_status;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_marketplace` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.dim_marketplace` (
   marketplace_key INT64,
   marketplace_id INT64,
   marketplace_name STRING,
@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_ma
 )
 CLUSTER BY marketplace_id;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_warehouse` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.dim_warehouse` (
   warehouse_key INT64,
   warehouse_id INT64,
   warehouse_name STRING,
@@ -116,7 +116,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_wa
 )
 CLUSTER BY warehouse_id, city;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_logistics_partner` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.dim_logistics_partner` (
   logistics_partner_key INT64,
   partner_id INT64,
   partner_name STRING,
@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_lo
 )
 CLUSTER BY partner_id;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_payment_method` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.dim_payment_method` (
   payment_method_key INT64,
   payment_method_id INT64,
   method_type STRING,
@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_pa
 )
 CLUSTER BY payment_method_id, provider;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_fund_account` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.dim_fund_account` (
   fund_account_key INT64,
   fund_account_id INT64,
   account_name STRING,
@@ -144,7 +144,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_fu
 )
 CLUSTER BY fund_account_id;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.bridge_seller_listing` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.bridge_seller_listing` (
   listing_id INT64,
   seller_key INT64,
   product_key INT64,
@@ -160,7 +160,7 @@ CLUSTER BY seller_key, product_key, marketplace_key;
 -- SALES + ORDER FACTS (4)
 -- -------------------------
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_orders` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_orders` (
   order_id INT64,
   customer_key INT64,
   marketplace_key INT64,
@@ -179,7 +179,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_o
 PARTITION BY DATE(order_datetime)
 CLUSTER BY marketplace_key, customer_key;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_order_items` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_order_items` (
   order_item_id INT64,
   order_id INT64,
   customer_key INT64,
@@ -198,7 +198,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_o
 PARTITION BY DATE(created_at)
 CLUSTER BY seller_key, product_key, marketplace_key;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_order_status_events` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_order_status_events` (
   history_id INT64,
   order_id INT64,
   status_date_key INT64,
@@ -209,7 +209,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_o
 PARTITION BY DATE(changed_at)
 CLUSTER BY order_id, new_status;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_return_requests` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_return_requests` (
   request_id INT64,
   order_id INT64,
   order_item_id INT64,
@@ -228,7 +228,7 @@ CLUSTER BY product_key, request_type;
 -- PAYMENT + RECONCILIATION FACTS (6)
 -- -------------------------
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_payment_transactions` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_payment_transactions` (
   payment_id INT64,
   order_id INT64,
   customer_key INT64,
@@ -245,7 +245,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_p
 PARTITION BY DATE(transaction_date)
 CLUSTER BY order_id, gateway_name;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_payment_attempts` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_payment_attempts` (
   attempt_id INT64,
   payment_id INT64,
   order_id INT64,
@@ -259,7 +259,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_p
 PARTITION BY DATE(attempted_at)
 CLUSTER BY order_id, gateway_name;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_refunds` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_refunds` (
   refund_id INT64,
   payment_id INT64,
   order_id INT64,
@@ -272,7 +272,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_r
 PARTITION BY DATE(initiated_at)
 CLUSTER BY order_id, refund_status;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_bank_statement_lines` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_bank_statement_lines` (
   statement_line_id INT64,
   statement_id INT64,
   fund_account_key INT64,
@@ -287,7 +287,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_b
 PARTITION BY DATE(transaction_date)
 CLUSTER BY fund_account_key, bank_reference_number;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_fund_account_transactions` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_fund_account_transactions` (
   fund_transaction_id INT64,
   fund_account_key INT64,
   order_id INT64,
@@ -301,7 +301,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_f
 PARTITION BY DATE(transaction_date)
 CLUSTER BY fund_account_key, order_id;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_rcn_records` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_rcn_records` (
   rcn_id INT64,
   order_id INT64,
   payment_id INT64,
@@ -319,7 +319,7 @@ CLUSTER BY order_id, rcn_status;
 -- SELLER SETTLEMENT FACTS (3)
 -- -------------------------
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_seller_settlement_batches` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_seller_settlement_batches` (
   settlement_id INT64,
   seller_key INT64,
   marketplace_key INT64,
@@ -338,7 +338,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_s
 PARTITION BY settlement_period_end
 CLUSTER BY seller_key, marketplace_key;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_seller_settlement_lines` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_seller_settlement_lines` (
   settlement_line_id INT64,
   settlement_id INT64,
   seller_key INT64,
@@ -357,7 +357,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_s
 PARTITION BY DATE(created_at)
 CLUSTER BY seller_key, settlement_id;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_seller_payouts` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_seller_payouts` (
   payout_id INT64,
   settlement_id INT64,
   seller_key INT64,
@@ -374,7 +374,7 @@ CLUSTER BY seller_key, settlement_id;
 -- INVENTORY + WAREHOUSE FACTS (4)
 -- -------------------------
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_inventory_current` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_inventory_current` (
   inventory_id INT64,
   warehouse_key INT64,
   product_key INT64,
@@ -386,7 +386,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_i
 )
 CLUSTER BY warehouse_key, product_key;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_inventory_movements` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_inventory_movements` (
   movement_id INT64,
   warehouse_key INT64,
   product_key INT64,
@@ -401,7 +401,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_i
 PARTITION BY DATE(movement_timestamp)
 CLUSTER BY warehouse_key, product_key;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_warehouse_orders` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_warehouse_orders` (
   warehouse_order_id INT64,
   order_id INT64,
   warehouse_key INT64,
@@ -413,7 +413,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_w
 PARTITION BY DATE(assigned_at)
 CLUSTER BY warehouse_key, fulfillment_status;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_picking_packing` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_picking_packing` (
   operation_id INT64,
   warehouse_order_id INT64,
   product_key INT64,
@@ -433,7 +433,7 @@ CLUSTER BY warehouse_order_id, product_key;
 -- LOGISTICS FACTS (5)
 -- -------------------------
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_shipments` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_shipments` (
   shipment_id INT64,
   order_id INT64,
   warehouse_order_id INT64,
@@ -450,7 +450,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_s
 PARTITION BY DATE(dispatch_date)
 CLUSTER BY order_id, shipment_status;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_shipment_tracking_events` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_shipment_tracking_events` (
   tracking_event_id INT64,
   shipment_id INT64,
   event_date_key INT64,
@@ -464,7 +464,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_s
 PARTITION BY DATE(event_timestamp)
 CLUSTER BY shipment_id, event_status;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_logistics_shipments` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_logistics_shipments` (
   logistics_shipment_id INT64,
   shipment_id INT64,
   logistics_partner_key INT64,
@@ -476,7 +476,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_l
 PARTITION BY DATE(booked_at)
 CLUSTER BY logistics_partner_key, shipment_id;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_delivery_attempts` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_delivery_attempts` (
   attempt_id INT64,
   logistics_shipment_id INT64,
   logistics_partner_key INT64,
@@ -489,7 +489,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_d
 PARTITION BY DATE(attempt_date)
 CLUSTER BY logistics_partner_key, attempt_status;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_logistics_invoices` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_logistics_invoices` (
   invoice_id INT64,
   logistics_partner_key INT64,
   shipment_id INT64,
@@ -506,7 +506,7 @@ CLUSTER BY logistics_partner_key, invoice_status;
 -- COD FACTS (3)
 -- -------------------------
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_cod_collection_records` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_cod_collection_records` (
   cod_id INT64,
   order_id INT64,
   shipment_id INT64,
@@ -519,7 +519,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_c
 PARTITION BY DATE(collected_at)
 CLUSTER BY order_id, collection_status;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_cod_collections` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_cod_collections` (
   collection_id INT64,
   logistics_shipment_id INT64,
   order_id INT64,
@@ -533,7 +533,7 @@ CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_c
 PARTITION BY DATE(collected_at)
 CLUSTER BY order_id, collection_status;
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_cod_remittances` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_cod_remittances` (
   remittance_id INT64,
   logistics_partner_key INT64,
   collection_id INT64,
@@ -550,7 +550,7 @@ CLUSTER BY logistics_partner_key, collection_id;
 -- RETURNS + REVERSE LOGISTICS (1)
 -- -------------------------
 
-CREATE TABLE IF NOT EXISTS `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_reverse_logistics` (
+CREATE TABLE IF NOT EXISTS `PROJECT_ID.ecommerce_gold.fact_reverse_logistics` (
   reverse_id INT64,
   order_id INT64,
   shipment_id INT64,
@@ -570,13 +570,13 @@ CLUSTER BY order_id, logistics_partner_key;
 
 SELECT
   COUNT(*) AS gold_table_count
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
+FROM `PROJECT_ID.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
 WHERE table_type = 'BASE TABLE';
 
 SELECT
   table_name,
   table_type
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
+FROM `PROJECT_ID.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
 WHERE table_type = 'BASE TABLE'
 ORDER BY table_name;
 

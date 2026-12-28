@@ -4,11 +4,11 @@
 
 SELECT 'ecommerce_external' AS dataset_name, COUNT(*) AS actual_tables,
        40 AS expected_tables
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.INFORMATION_SCHEMA.TABLES`
+FROM `PROJECT_ID.ecommerce_external.INFORMATION_SCHEMA.TABLES`
 WHERE table_type = 'EXTERNAL'
 UNION ALL
 SELECT 'ecommerce_gold', COUNT(*), 38
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
+FROM `PROJECT_ID.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
 WHERE table_type = 'BASE TABLE';
 
 -- Check that every expected external table is present (edit list only if model changes).
@@ -30,7 +30,7 @@ WITH expected AS (
 ),
 actual AS (
   SELECT table_name
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.INFORMATION_SCHEMA.TABLES`
+  FROM `PROJECT_ID.ecommerce_external.INFORMATION_SCHEMA.TABLES`
   WHERE table_type = 'EXTERNAL'
 )
 SELECT e.table_name,
@@ -41,27 +41,27 @@ ORDER BY e.table_name;
 
 -- Key relationship check: order items without a matching order header.
 SELECT COUNT(*) AS order_items_without_order
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_order_items` i
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_orders` o
+FROM `PROJECT_ID.ecommerce_gold.fact_order_items` i
+LEFT JOIN `PROJECT_ID.ecommerce_gold.fact_orders` o
   ON o.order_id = i.order_id
 WHERE o.order_id IS NULL;
 
 -- Key relationship check: payments without a matching order.
 SELECT COUNT(*) AS payments_without_order
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_payment_transactions` p
-LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_orders` o
+FROM `PROJECT_ID.ecommerce_gold.fact_payment_transactions` p
+LEFT JOIN `PROJECT_ID.ecommerce_gold.fact_orders` o
   ON o.order_id = p.order_id
 WHERE o.order_id IS NULL;
 
 -- Primary-key duplicate checks for common fact grains.
 SELECT 'fact_orders' AS table_name, COUNT(*) - COUNT(DISTINCT order_id) AS duplicate_keys
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_orders`
+FROM `PROJECT_ID.ecommerce_gold.fact_orders`
 UNION ALL
 SELECT 'fact_order_items', COUNT(*) - COUNT(DISTINCT order_item_id)
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_order_items`
+FROM `PROJECT_ID.ecommerce_gold.fact_order_items`
 UNION ALL
 SELECT 'fact_payment_transactions', COUNT(*) - COUNT(DISTINCT payment_id)
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_payment_transactions`
+FROM `PROJECT_ID.ecommerce_gold.fact_payment_transactions`
 UNION ALL
 SELECT 'fact_refunds', COUNT(*) - COUNT(DISTINCT refund_id)
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_refunds`;
+FROM `PROJECT_ID.ecommerce_gold.fact_refunds`;

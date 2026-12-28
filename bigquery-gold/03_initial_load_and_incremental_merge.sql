@@ -1,8 +1,8 @@
 
 -- E-COMMERCE GOLD LAYER: INITIAL LOAD + INCREMENTAL UPSERTS
--- Project : project-d4c8338f-55fd-48a5-813
--- Source  : project-d4c8338f-55fd-48a5-813.ecommerce_external  (BigLake Delta external tables over Silver)
--- Target  : project-d4c8338f-55fd-48a5-813.ecommerce_gold      (existing native BigQuery Gold tables)
+-- Project : PROJECT_ID
+-- Source  : PROJECT_ID.ecommerce_external  (BigLake Delta external tables over Silver)
+-- Target  : PROJECT_ID.ecommerce_gold      (existing native BigQuery Gold tables)
 -- Region  : asia-south1
 --
 -- WHAT THIS SCRIPT DOES
@@ -35,18 +35,18 @@
 -- PRE-FLIGHT: expected counts are 40 external tables and 38 Gold base tables.
 SELECT 'ecommerce_external' AS dataset_name, COUNT(*) AS table_count,
        40 AS expected_count
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.INFORMATION_SCHEMA.TABLES`
+FROM `PROJECT_ID.ecommerce_external.INFORMATION_SCHEMA.TABLES`
 WHERE table_type = 'EXTERNAL'
 UNION ALL
 SELECT 'ecommerce_gold' AS dataset_name, COUNT(*) AS table_count,
        38 AS expected_count
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
+FROM `PROJECT_ID.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
 WHERE table_type = 'BASE TABLE';
 
 -- ============================================================================
 -- 01. DATE DIMENSION
 -- ============================================================================
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_date` AS T
+MERGE `PROJECT_ID.ecommerce_gold.dim_date` AS T
 USING (
   SELECT
     CAST(FORMAT_DATE('%Y%m%d', d) AS INT64) AS date_key,
@@ -80,14 +80,14 @@ VALUES (S.date_key, S.full_date, S.day, S.month, S.month_name, S.quarter, S.year
 -- 02. DIMENSIONS AND SELLER LISTING BRIDGE
 -- ============================================================================
 -- Marketplace dimension
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_marketplace` AS T
+MERGE `PROJECT_ID.ecommerce_gold.dim_marketplace` AS T
 USING (
   SELECT
     FARM_FINGERPRINT(CONCAT('marketplace:', CAST(s.marketplace_id AS STRING))) AS marketplace_key,
     s.marketplace_id AS marketplace_id,
     s.marketplace_name AS marketplace_name,
     s.country AS country
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.marketplaces` AS s
+  FROM `PROJECT_ID.ecommerce_external.marketplaces` AS s
   WHERE s.marketplace_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.marketplace_id
@@ -105,7 +105,7 @@ INSERT (marketplace_key, marketplace_id, marketplace_name, country)
 VALUES (S.marketplace_key, S.marketplace_id, S.marketplace_name, S.country);
 
 -- Seller dimension
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_seller` AS T
+MERGE `PROJECT_ID.ecommerce_gold.dim_seller` AS T
 USING (
   SELECT
     FARM_FINGERPRINT(CONCAT('seller:', CAST(s.seller_id AS STRING))) AS seller_key,
@@ -117,7 +117,7 @@ USING (
     CAST(s.registration_date AS DATETIME) AS registration_date,
     CAST(s.created_at AS TIMESTAMP) AS created_at,
     CAST(s.updated_at AS TIMESTAMP) AS updated_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.sellers` AS s
+  FROM `PROJECT_ID.ecommerce_external.sellers` AS s
   WHERE s.seller_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.seller_id
@@ -141,7 +141,7 @@ VALUES (S.seller_key, S.seller_id, S.seller_name, S.business_email, S.gst_number
 
 -- Customer dimension
 MERGE
-  `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_customer` AS T
+  `PROJECT_ID.ecommerce_gold.dim_customer` AS T
 
 USING (
     SELECT
@@ -159,7 +159,7 @@ USING (
         CAST(s.updated_at AS TIMESTAMP) AS updated_at
 
     FROM
-        `project-d4c8338f-55fd-48a5-813.ecommerce_external.customers` AS s
+        `PROJECT_ID.ecommerce_external.customers` AS s
 
     WHERE
         s.customer_id IS NOT NULL
@@ -211,7 +211,7 @@ WHEN NOT MATCHED THEN
     );
 
 -- Customer address dimension
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_customer_address` AS T
+MERGE `PROJECT_ID.ecommerce_gold.dim_customer_address` AS T
 USING (
   SELECT
     FARM_FINGERPRINT(CONCAT('address:', CAST(s.address_id AS STRING))) AS address_key,
@@ -223,7 +223,7 @@ USING (
     s.postal_code AS postal_code,
     s.is_default AS is_default,
     CAST(s.created_at AS TIMESTAMP) AS created_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.customer_addresses` AS s
+  FROM `PROJECT_ID.ecommerce_external.customer_addresses` AS s
   WHERE s.address_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.address_id
@@ -246,14 +246,14 @@ INSERT (address_key, address_id, customer_id, address_line, city, state, postal_
 VALUES (S.address_key, S.address_id, S.customer_id, S.address_line, S.city, S.state, S.postal_code, S.is_default, S.created_at);
 
 -- Category dimension
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_category` AS T
+MERGE `PROJECT_ID.ecommerce_gold.dim_category` AS T
 USING (
   SELECT
     FARM_FINGERPRINT(CONCAT('category:', CAST(s.category_id AS STRING))) AS category_key,
     s.category_id AS category_id,
     s.category_name AS category_name,
     s.new_parent_category_id AS parent_category_id
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.categories` AS s
+  FROM `PROJECT_ID.ecommerce_external.categories` AS s
   WHERE s.category_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.category_id
@@ -271,7 +271,7 @@ INSERT (category_key, category_id, category_name )
 VALUES (S.category_key, S.category_id, S.category_name);
 
 -- Product dimension; category name is looked up from OMS categories
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_product` AS T
+MERGE `PROJECT_ID.ecommerce_gold.dim_product` AS T
 USING (
   SELECT
     FARM_FINGERPRINT(CONCAT('product:', CAST(s.product_id AS STRING))) AS product_key,
@@ -282,7 +282,7 @@ USING (
     c.category_name AS category_name,
     CAST(s.created_at AS TIMESTAMP) AS created_at,
     CAST(s.updated_at AS TIMESTAMP) AS updated_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.products` AS s LEFT JOIN `project-d4c8338f-55fd-48a5-813.ecommerce_external.categories` AS c ON c.category_id = s.category_id
+  FROM `PROJECT_ID.ecommerce_external.products` AS s LEFT JOIN `PROJECT_ID.ecommerce_external.categories` AS c ON c.category_id = s.category_id
   WHERE s.product_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.product_id
@@ -304,7 +304,7 @@ INSERT (product_key, product_id, product_name, brand, category_id, category_name
 VALUES (S.product_key, S.product_id, S.product_name, S.brand, S.category_id, S.category_name, S.created_at, S.updated_at);
 
 -- Warehouse dimension
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_warehouse` AS T
+MERGE `PROJECT_ID.ecommerce_gold.dim_warehouse` AS T
 USING (
   SELECT
     FARM_FINGERPRINT(CONCAT('warehouse:', CAST(s.warehouse_id AS STRING))) AS warehouse_key,
@@ -314,7 +314,7 @@ USING (
     s.state AS state,
     s.warehouse_type AS warehouse_type,
     s.warehouse_status AS warehouse_status
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.warehouses` AS s
+  FROM `PROJECT_ID.ecommerce_external.warehouses` AS s
   WHERE s.warehouse_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.warehouse_id
@@ -335,7 +335,7 @@ INSERT (warehouse_key, warehouse_id, warehouse_name, city, state, warehouse_type
 VALUES (S.warehouse_key, S.warehouse_id, S.warehouse_name, S.city, S.state, S.warehouse_type, S.warehouse_status);
 
 -- Logistics partner dimension
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_logistics_partner` AS T
+MERGE `PROJECT_ID.ecommerce_gold.dim_logistics_partner` AS T
 USING (
   SELECT
     FARM_FINGERPRINT(CONCAT('logistics_partner:', CAST(s.partner_id AS STRING))) AS logistics_partner_key,
@@ -343,7 +343,7 @@ USING (
     s.partner_name AS partner_name,
     s.partner_type AS partner_type,
     s.partner_status AS partner_status
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.logistics_partners` AS s
+  FROM `PROJECT_ID.ecommerce_external.logistics_partners` AS s
   WHERE s.partner_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.partner_id
@@ -362,7 +362,7 @@ INSERT (logistics_partner_key, partner_id, partner_name, partner_type, partner_s
 VALUES (S.logistics_partner_key, S.partner_id, S.partner_name, S.partner_type, S.partner_status);
 
 -- Payment method dimension
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_payment_method` AS T
+MERGE `PROJECT_ID.ecommerce_gold.dim_payment_method` AS T
 USING (
   SELECT
     FARM_FINGERPRINT(CONCAT('payment_method:', CAST(s.payment_method_id AS STRING))) AS payment_method_key,
@@ -370,7 +370,7 @@ USING (
     s.method_type AS method_type,
     s.provider AS provider,
     s.is_active AS is_active
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.payment_methods` AS s
+  FROM `PROJECT_ID.ecommerce_external.payment_methods` AS s
   WHERE s.payment_method_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.payment_method_id
@@ -389,7 +389,7 @@ INSERT (payment_method_key, payment_method_id, method_type, provider, is_active)
 VALUES (S.payment_method_key, S.payment_method_id, S.method_type, S.provider, S.is_active);
 
 -- Fund account dimension
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.dim_fund_account` AS T
+MERGE `PROJECT_ID.ecommerce_gold.dim_fund_account` AS T
 USING (
   SELECT
     FARM_FINGERPRINT(CONCAT('fund_account:', CAST(s.fund_account_id AS STRING))) AS fund_account_key,
@@ -398,7 +398,7 @@ USING (
     s.account_type AS account_type,
     s.bank_name AS bank_name,
     s.account_mask AS account_mask
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.fund_accounts` AS s
+  FROM `PROJECT_ID.ecommerce_external.fund_accounts` AS s
   WHERE s.fund_account_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.fund_account_id
@@ -418,7 +418,7 @@ INSERT (fund_account_key, fund_account_id, account_name, account_type, bank_name
 VALUES (S.fund_account_key, S.fund_account_id, S.account_name, S.account_type, S.bank_name, S.account_mask);
 
 -- Seller listing bridge; dimension keys reuse source business IDs
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.bridge_seller_listing` AS T
+MERGE `PROJECT_ID.ecommerce_gold.bridge_seller_listing` AS T
 USING (
   SELECT
     s.listing_id AS listing_id,
@@ -429,7 +429,7 @@ USING (
     CAST(s.seller_cost_price AS NUMERIC) AS seller_cost_price,
     s.listing_status AS listing_status,
     CAST(s.created_at AS TIMESTAMP) AS created_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.seller_listings` AS s
+  FROM `PROJECT_ID.ecommerce_external.seller_listings` AS s
   WHERE s.listing_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.listing_id
@@ -454,7 +454,7 @@ VALUES (S.listing_id, S.seller_key, S.product_key, S.marketplace_key, S.selling_
 -- 03. SALES AND ORDER FACTS
 -- ============================================================================
 -- One row per order
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_orders` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_orders` AS T
 USING (
   SELECT
     s.order_id AS order_id,
@@ -470,7 +470,7 @@ USING (
     CAST(s.actual_delivery_date AS DATETIME) AS actual_delivery_date,
     CAST(s.replacement_window_expiry_date AS DATETIME) AS replacement_window_expiry_date,
     CAST(s.created_at AS TIMESTAMP) AS created_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.orders` AS s
+  FROM `PROJECT_ID.ecommerce_external.orders` AS s
   WHERE s.order_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.order_id
@@ -497,7 +497,7 @@ INSERT (order_id, customer_key, marketplace_key, address_key, order_date_key, or
 VALUES (S.order_id, S.customer_key, S.marketplace_key, S.address_key, S.order_date_key, S.order_datetime, S.order_status, S.payment_mode, S.payment_status, S.total_amount, S.actual_delivery_date, S.replacement_window_expiry_date, S.created_at);
 
 -- One row per order item; order header supplies customer, marketplace and order date
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_order_items` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_order_items` AS T
 USING (
   SELECT
     s.order_item_id AS order_item_id,
@@ -514,7 +514,7 @@ USING (
     CAST(s.seller_cost_total AS NUMERIC) AS seller_cost_total,
     CAST(s.line_total AS NUMERIC) - CAST(s.seller_cost_total AS NUMERIC) AS gross_profit,
     CAST(s.created_at AS TIMESTAMP) AS created_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.order_items` AS s LEFT JOIN (SELECT order_id, customer_id, marketplace_id, order_date FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.orders` WHERE order_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS o ON o.order_id = s.order_id
+  FROM `PROJECT_ID.ecommerce_external.order_items` AS s LEFT JOIN (SELECT order_id, customer_id, marketplace_id, order_date FROM `PROJECT_ID.ecommerce_external.orders` WHERE order_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS o ON o.order_id = s.order_id
   WHERE s.order_item_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.order_item_id
@@ -542,7 +542,7 @@ INSERT (order_item_id, order_id, customer_key, product_key, seller_key, marketpl
 VALUES (S.order_item_id, S.order_id, S.customer_key, S.product_key, S.seller_key, S.marketplace_key, S.listing_id, S.order_date_key, S.quantity, S.unit_price, S.line_total, S.seller_cost_total, S.gross_profit, S.created_at);
 
 -- One row per order status event
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_order_status_events` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_order_status_events` AS T
 USING (
   SELECT
     s.history_id AS history_id,
@@ -551,7 +551,7 @@ USING (
     s.new_status AS new_status,
     CAST(s.changed_at AS DATETIME) AS changed_at,
     s.remarks AS remarks
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.order_status_history` AS s
+  FROM `PROJECT_ID.ecommerce_external.order_status_history` AS s
   WHERE s.history_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.history_id
@@ -571,7 +571,7 @@ INSERT (history_id, order_id, status_date_key, new_status, changed_at, remarks)
 VALUES (S.history_id, S.order_id, S.status_date_key, S.new_status, S.changed_at, S.remarks);
 
 -- One row per return/replacement request; order and item joins supply customer/product keys
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_return_requests` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_return_requests` AS T
 USING (
   SELECT
     s.request_id AS request_id,
@@ -584,7 +584,7 @@ USING (
     s.reason AS reason,
     s.request_status AS request_status,
     CAST(s.requested_at AS DATETIME) AS requested_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.replacement_return_requests` AS s LEFT JOIN (SELECT order_id, customer_id FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.orders` WHERE order_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS o ON o.order_id = s.order_id LEFT JOIN (SELECT order_item_id, product_id FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.order_items` WHERE order_item_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY order_item_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS oi ON oi.order_item_id = s.order_item_id
+  FROM `PROJECT_ID.ecommerce_external.replacement_return_requests` AS s LEFT JOIN (SELECT order_id, customer_id FROM `PROJECT_ID.ecommerce_external.orders` WHERE order_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS o ON o.order_id = s.order_id LEFT JOIN (SELECT order_item_id, product_id FROM `PROJECT_ID.ecommerce_external.order_items` WHERE order_item_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY order_item_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS oi ON oi.order_item_id = s.order_item_id
   WHERE s.request_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.request_id
@@ -611,7 +611,7 @@ VALUES (S.request_id, S.order_id, S.order_item_id, S.customer_key, S.product_key
 -- 04. PAYMENT AND RECONCILIATION FACTS
 -- ============================================================================
 -- One row per payment transaction
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_payment_transactions` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_payment_transactions` AS T
 USING (
   SELECT
     s.payment_id AS payment_id,
@@ -625,7 +625,7 @@ USING (
     s.transaction_status AS transaction_status,
     s.payment_mode AS payment_mode,
     CAST(s.transaction_date AS DATETIME) AS transaction_date
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.payment_transactions` AS s
+  FROM `PROJECT_ID.ecommerce_external.payment_transactions` AS s
   WHERE s.payment_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.payment_id
@@ -650,7 +650,7 @@ INSERT (payment_id, order_id, customer_key, payment_date_key, gateway_name, gate
 VALUES (S.payment_id, S.order_id, S.customer_key, S.payment_date_key, S.gateway_name, S.gateway_transaction_id, S.utr_no, S.transaction_amount, S.transaction_status, S.payment_mode, S.transaction_date);
 
 -- One row per payment attempt
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_payment_attempts` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_payment_attempts` AS T
 USING (
   SELECT
     s.attempt_id AS attempt_id,
@@ -662,7 +662,7 @@ USING (
     CAST(s.attempt_amount AS NUMERIC) AS attempt_amount,
     s.attempt_status AS attempt_status,
     CAST(s.attempted_at AS DATETIME) AS attempted_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.payment_attempts` AS s
+  FROM `PROJECT_ID.ecommerce_external.payment_attempts` AS s
   WHERE s.attempt_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.attempt_id
@@ -686,7 +686,7 @@ VALUES (S.attempt_id, S.payment_id, S.order_id, S.attempt_date_key, S.attempt_nu
 
 -- One row per refund
 -- One row per refund
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_refunds` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_refunds` AS T
 USING (
   SELECT
     s.refund_id AS refund_id,
@@ -697,7 +697,7 @@ USING (
     s.refund_reason AS refund_reason,
     s.refund_status AS refund_status,
     CAST(s.initiated_at AS DATETIME) AS initiated_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.refunds` AS s
+  FROM `PROJECT_ID.ecommerce_external.refunds` AS s
   WHERE s.refund_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.refund_id
@@ -741,7 +741,7 @@ VALUES (
 );
 
 -- One row per bank statement line; header lookup supplies fund account key
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_bank_statement_lines` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_bank_statement_lines` AS T
 USING (
   SELECT
     s.statement_line_id AS statement_line_id,
@@ -754,7 +754,7 @@ USING (
     CAST(s.debit_amount AS NUMERIC) AS debit_amount,
     CAST(s.transaction_date AS DATETIME) AS transaction_date,
     s.description AS description
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.bank_statement_lines` AS s LEFT JOIN (SELECT statement_id, fund_account_id FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.bank_statement_headers` WHERE statement_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY statement_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS h ON h.statement_id = s.statement_id
+  FROM `PROJECT_ID.ecommerce_external.bank_statement_lines` AS s LEFT JOIN (SELECT statement_id, fund_account_id FROM `PROJECT_ID.ecommerce_external.bank_statement_headers` WHERE statement_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY statement_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS h ON h.statement_id = s.statement_id
   WHERE s.statement_line_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.statement_line_id
@@ -778,7 +778,7 @@ INSERT (statement_line_id, statement_id, fund_account_key, transaction_date_key,
 VALUES (S.statement_line_id, S.statement_id, S.fund_account_key, S.transaction_date_key, S.bank_reference_number, S.transaction_reference, S.credit_amount, S.debit_amount, S.transaction_date, S.description);
 
 -- One row per fund-account transaction
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_fund_account_transactions` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_fund_account_transactions` AS T
 USING (
   SELECT
     s.fund_transaction_id AS fund_transaction_id,
@@ -790,7 +790,7 @@ USING (
     s.credit_debit AS credit_debit,
     CAST(s.transaction_date AS DATETIME) AS transaction_date,
     s.reference_number AS reference_number
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.fund_account_transactions` AS s
+  FROM `PROJECT_ID.ecommerce_external.fund_account_transactions` AS s
   WHERE s.fund_transaction_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.fund_transaction_id
@@ -813,7 +813,7 @@ INSERT (fund_transaction_id, fund_account_key, order_id, transaction_date_key, t
 VALUES (S.fund_transaction_id, S.fund_account_key, S.order_id, S.transaction_date_key, S.transaction_type, S.transaction_amount, S.credit_debit, S.transaction_date, S.reference_number);
 
 -- One row per RCN record
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_rcn_records` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_rcn_records` AS T
 USING (
   SELECT
     s.rcn_id AS rcn_id,
@@ -825,7 +825,7 @@ USING (
     CAST(s.rcn_amount AS NUMERIC) AS rcn_amount,
     s.rcn_status AS rcn_status,
     CAST(s.created_at AS DATETIME) AS created_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.rcn_records` AS s
+  FROM `PROJECT_ID.ecommerce_external.rcn_records` AS s
   WHERE s.rcn_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.rcn_id
@@ -875,7 +875,7 @@ VALUES (
 -- 05. SELLER SETTLEMENT FACTS
 -- ============================================================================
 -- One row per seller settlement batch
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_seller_settlement_batches` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_seller_settlement_batches` AS T
 USING (
   SELECT
     s.settlement_id AS settlement_id,
@@ -892,7 +892,7 @@ USING (
     CAST(s.net_payable AS NUMERIC) AS net_payable,
     s.settlement_status AS settlement_status,
     CAST(s.created_at AS DATETIME) AS created_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.seller_settlement_batches` AS s
+  FROM `PROJECT_ID.ecommerce_external.seller_settlement_batches` AS s
   WHERE s.settlement_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.settlement_id
@@ -920,7 +920,7 @@ INSERT (settlement_id, seller_key, marketplace_key, settlement_date_key, settlem
 VALUES (S.settlement_id, S.seller_key, S.marketplace_key, S.settlement_date_key, S.settlement_period_start, S.settlement_period_end, S.gross_amount, S.commission_amount, S.fee_amount, S.tax_deduction_amount, S.refund_adjustment, S.net_payable, S.settlement_status, S.created_at);
 
 -- One row per seller settlement line
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_seller_settlement_lines` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_seller_settlement_lines` AS T
 USING (
   SELECT
     s.settlement_line_id AS settlement_line_id,
@@ -937,7 +937,7 @@ USING (
     CAST(s.expected_payable AS NUMERIC) AS expected_payable,
     s.line_status AS line_status,
     CAST(s.created_at AS DATETIME) AS created_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.seller_settlement_lines` AS s
+  FROM `PROJECT_ID.ecommerce_external.seller_settlement_lines` AS s
   WHERE s.settlement_line_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.settlement_line_id
@@ -965,7 +965,7 @@ INSERT (settlement_line_id, settlement_id, seller_key, marketplace_key, order_id
 VALUES (S.settlement_line_id, S.settlement_id, S.seller_key, S.marketplace_key, S.order_id, S.order_item_id, S.gross_sales_amount, S.commission_amount, S.other_fees, S.tax_deductions, S.refund_adjustment, S.expected_payable, S.line_status, S.created_at);
 
 -- One row per seller payout transaction
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_seller_payouts` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_seller_payouts` AS T
 USING (
   SELECT
     s.payout_id AS payout_id,
@@ -976,7 +976,7 @@ USING (
     CAST(s.payout_amount AS NUMERIC) AS payout_amount,
     s.payout_status AS payout_status,
     CAST(s.payout_date AS DATETIME) AS payout_date
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.seller_payout_transactions` AS s
+  FROM `PROJECT_ID.ecommerce_external.seller_payout_transactions` AS s
   WHERE s.payout_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.payout_id
@@ -1001,7 +1001,7 @@ VALUES (S.payout_id, S.settlement_id, S.seller_key, S.payout_date_key, S.payout_
 -- 06. INVENTORY AND WAREHOUSE FACTS
 -- ============================================================================
 -- Current inventory snapshot; total_quantity is derived from available + reserved + damaged
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_inventory_current` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_inventory_current` AS T
 USING (
   SELECT
     s.inventory_id AS inventory_id,
@@ -1012,7 +1012,7 @@ USING (
     CAST(s.damaged_quantity AS INT64) AS damaged_quantity,
     CASE WHEN s.available_quantity IS NULL AND s.reserved_quantity IS NULL AND s.damaged_quantity IS NULL THEN NULL ELSE COALESCE(CAST(s.available_quantity AS INT64), 0) + COALESCE(CAST(s.reserved_quantity AS INT64), 0) + COALESCE(CAST(s.damaged_quantity AS INT64), 0) END AS total_quantity,
     CAST(s.last_updated AS DATETIME) AS last_updated
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.inventory` AS s
+  FROM `PROJECT_ID.ecommerce_external.inventory` AS s
   WHERE s.inventory_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.inventory_id
@@ -1034,7 +1034,7 @@ INSERT (inventory_id, warehouse_key, product_key, available_quantity, reserved_q
 VALUES (S.inventory_id, S.warehouse_key, S.product_key, S.available_quantity, S.reserved_quantity, S.damaged_quantity, S.total_quantity, S.last_updated);
 
 -- One row per inventory movement; invalid event_payload JSON becomes NULL
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_inventory_movements` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_inventory_movements` AS T
 USING (
   SELECT
     s.movement_id AS movement_id,
@@ -1047,7 +1047,7 @@ USING (
     s.reference_number AS reference_number,
     CAST(s.movement_timestamp AS DATETIME) AS movement_timestamp,
     SAFE.PARSE_JSON(CAST(s.event_payload AS STRING)) AS event_payload
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.inventory_movements` AS s
+  FROM `PROJECT_ID.ecommerce_external.inventory_movements` AS s
   WHERE s.movement_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.movement_id
@@ -1071,7 +1071,7 @@ INSERT (movement_id, warehouse_key, product_key, order_id, movement_date_key, mo
 VALUES (S.movement_id, S.warehouse_key, S.product_key, S.order_id, S.movement_date_key, S.movement_type, S.quantity, S.reference_number, S.movement_timestamp, S.event_payload);
 
 -- One row per warehouse order
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_warehouse_orders` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_warehouse_orders` AS T
 USING (
   SELECT
     s.warehouse_order_id AS warehouse_order_id,
@@ -1081,7 +1081,7 @@ USING (
     s.fulfillment_status AS fulfillment_status,
     CAST(s.assigned_at AS DATETIME) AS assigned_at,
     CAST(s.completed_at AS DATETIME) AS completed_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.warehouse_orders` AS s
+  FROM `PROJECT_ID.ecommerce_external.warehouse_orders` AS s
   WHERE s.warehouse_order_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.warehouse_order_id
@@ -1102,7 +1102,7 @@ INSERT (warehouse_order_id, order_id, warehouse_key, assigned_date_key, fulfillm
 VALUES (S.warehouse_order_id, S.order_id, S.warehouse_key, S.assigned_date_key, S.fulfillment_status, S.assigned_at, S.completed_at);
 
 -- One row per picking/packing operation; picker_id is cast to STRING and payload is safely parsed
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_picking_packing` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_picking_packing` AS T
 USING (
   SELECT
     s.operation_id AS operation_id,
@@ -1116,7 +1116,7 @@ USING (
     s.packing_status AS packing_status,
     CAST(s.operation_timestamp AS DATETIME) AS operation_timestamp,
     SAFE.PARSE_JSON(CAST(s.operation_payload AS STRING)) AS operation_payload
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.picking_packing` AS s
+  FROM `PROJECT_ID.ecommerce_external.picking_packing` AS s
   WHERE s.operation_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.operation_id
@@ -1144,7 +1144,7 @@ VALUES (S.operation_id, S.warehouse_order_id, S.product_key, S.order_item_id, S.
 -- 07. LOGISTICS FACTS
 -- ============================================================================
 -- One row per warehouse shipment; warehouse order lookup supplies warehouse key
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_shipments` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_shipments` AS T
 USING (
   SELECT
     s.shipment_id AS shipment_id,
@@ -1159,7 +1159,7 @@ USING (
     CAST(s.expected_delivery_date AS DATETIME) AS expected_delivery_date,
     CAST(s.actual_delivery_date AS DATETIME) AS actual_delivery_date,
     CAST(s.shipping_cost AS NUMERIC) AS shipping_cost
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.shipments` AS s LEFT JOIN (SELECT warehouse_order_id, warehouse_id FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.warehouse_orders` WHERE warehouse_order_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY warehouse_order_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS wo ON wo.warehouse_order_id = s.warehouse_order_id
+  FROM `PROJECT_ID.ecommerce_external.shipments` AS s LEFT JOIN (SELECT warehouse_order_id, warehouse_id FROM `PROJECT_ID.ecommerce_external.warehouse_orders` WHERE warehouse_order_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY warehouse_order_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS wo ON wo.warehouse_order_id = s.warehouse_order_id
   WHERE s.shipment_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.shipment_id
@@ -1185,7 +1185,7 @@ INSERT (shipment_id, order_id, warehouse_order_id, warehouse_key, shipment_date_
 VALUES (S.shipment_id, S.order_id, S.warehouse_order_id, S.warehouse_key, S.shipment_date_key, S.courier_partner, S.tracking_number, S.shipment_status, S.dispatch_date, S.expected_delivery_date, S.actual_delivery_date, S.shipping_cost);
 
 -- One row per shipment tracking event; invalid event_payload JSON becomes NULL
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_shipment_tracking_events` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_shipment_tracking_events` AS T
 USING (
   SELECT
     s.tracking_event_id AS tracking_event_id,
@@ -1197,7 +1197,7 @@ USING (
     s.event_description AS event_description,
     CAST(s.event_timestamp AS DATETIME) AS event_timestamp,
     SAFE.PARSE_JSON(CAST(s.event_payload AS STRING)) AS event_payload
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.shipment_tracking_events` AS s
+  FROM `PROJECT_ID.ecommerce_external.shipment_tracking_events` AS s
   WHERE s.tracking_event_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.tracking_event_id
@@ -1220,7 +1220,7 @@ INSERT (tracking_event_id, shipment_id, event_date_key, tracking_number, event_l
 VALUES (S.tracking_event_id, S.shipment_id, S.event_date_key, S.tracking_number, S.event_location, S.event_status, S.event_description, S.event_timestamp, S.event_payload);
 
 -- One row per logistics shipment booking
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_logistics_shipments` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_logistics_shipments` AS T
 USING (
   SELECT
     s.logistics_shipment_id AS logistics_shipment_id,
@@ -1230,7 +1230,7 @@ USING (
     s.tracking_number AS tracking_number,
     s.shipment_status AS shipment_status,
     CAST(s.booked_at AS DATETIME) AS booked_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.logistics_shipments` AS s
+  FROM `PROJECT_ID.ecommerce_external.logistics_shipments` AS s
   WHERE s.logistics_shipment_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.logistics_shipment_id
@@ -1251,7 +1251,7 @@ INSERT (logistics_shipment_id, shipment_id, logistics_partner_key, booking_date_
 VALUES (S.logistics_shipment_id, S.shipment_id, S.logistics_partner_key, S.booking_date_key, S.tracking_number, S.shipment_status, S.booked_at);
 
 -- One row per delivery attempt; logistics shipment lookup supplies partner key
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_delivery_attempts` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_delivery_attempts` AS T
 USING (
   SELECT
     s.attempt_id AS attempt_id,
@@ -1262,7 +1262,7 @@ USING (
     CAST(s.attempt_date AS DATETIME) AS attempt_date,
     s.failure_reason AS failure_reason,
     s.recipient_relation AS recipient_relation
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.delivery_attempts` AS s LEFT JOIN (SELECT logistics_shipment_id, partner_id FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.logistics_shipments` WHERE logistics_shipment_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY logistics_shipment_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS ls ON ls.logistics_shipment_id = s.logistics_shipment_id
+  FROM `PROJECT_ID.ecommerce_external.delivery_attempts` AS s LEFT JOIN (SELECT logistics_shipment_id, partner_id FROM `PROJECT_ID.ecommerce_external.logistics_shipments` WHERE logistics_shipment_id IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY logistics_shipment_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST) = 1) AS ls ON ls.logistics_shipment_id = s.logistics_shipment_id
   WHERE s.attempt_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.attempt_id
@@ -1284,7 +1284,7 @@ INSERT (attempt_id, logistics_shipment_id, logistics_partner_key, attempt_date_k
 VALUES (S.attempt_id, S.logistics_shipment_id, S.logistics_partner_key, S.attempt_date_key, S.attempt_status, S.attempt_date, S.failure_reason, S.recipient_relation);
 
 -- One row per logistics invoice
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_logistics_invoices` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_logistics_invoices` AS T
 USING (
   SELECT
     s.invoice_id AS invoice_id,
@@ -1295,7 +1295,7 @@ USING (
     CAST(s.cod_fee AS NUMERIC) AS cod_fee,
     s.invoice_status AS invoice_status,
     CAST(s.invoice_date AS DATETIME) AS invoice_date
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.logistics_invoices` AS s
+  FROM `PROJECT_ID.ecommerce_external.logistics_invoices` AS s
   WHERE s.invoice_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.invoice_id
@@ -1320,7 +1320,7 @@ VALUES (S.invoice_id, S.logistics_partner_key, S.shipment_id, S.invoice_date_key
 -- 08. COD AND REVERSE LOGISTICS FACTS
 -- ============================================================================
 -- Payment database COD collection record
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_cod_collection_records` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_cod_collection_records` AS T
 USING (
   SELECT
     s.cod_id AS cod_id,
@@ -1331,7 +1331,7 @@ USING (
     CAST(s.collected_amount AS NUMERIC) AS collected_amount,
     s.collection_status AS collection_status,
     CAST(s.collected_at AS DATETIME) AS collected_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.cod_collection_records` AS s
+  FROM `PROJECT_ID.ecommerce_external.cod_collection_records` AS s
   WHERE s.cod_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.cod_id
@@ -1353,7 +1353,7 @@ INSERT (cod_id, order_id, shipment_id, collection_date_key, expected_amount, col
 VALUES (S.cod_id, S.order_id, S.shipment_id, S.collection_date_key, S.expected_amount, S.collected_amount, S.collection_status, S.collected_at);
 
 -- Logistics database COD collections; retained separately from payment COD records
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_cod_collections` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_cod_collections` AS T
 USING (
   SELECT
     s.collection_id AS collection_id,
@@ -1364,7 +1364,7 @@ USING (
     CAST(s.collected_amount AS NUMERIC) AS collected_amount,
     s.collection_status AS collection_status,
     CAST(s.collected_at AS DATETIME) AS collected_at
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.cod_collections` AS s
+  FROM `PROJECT_ID.ecommerce_external.cod_collections` AS s
   WHERE s.collection_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.collection_id
@@ -1386,7 +1386,7 @@ INSERT (collection_id, logistics_shipment_id, order_id, collection_date_key, exp
 VALUES (S.collection_id, S.logistics_shipment_id, S.order_id, S.collection_date_key, S.expected_amount, S.collected_amount, S.collection_status, S.collected_at);
 
 -- One row per COD remittance
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_cod_remittances` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_cod_remittances` AS T
 USING (
   SELECT
     s.remittance_id AS remittance_id,
@@ -1397,7 +1397,7 @@ USING (
     CAST(s.remittance_date AS DATETIME) AS remittance_date,
     s.bank_reference AS bank_reference,
     s.remittance_status AS remittance_status
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.cod_remittances` AS s
+  FROM `PROJECT_ID.ecommerce_external.cod_remittances` AS s
   WHERE s.remittance_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.remittance_id
@@ -1419,7 +1419,7 @@ INSERT (remittance_id, logistics_partner_key, collection_id, remittance_date_key
 VALUES (S.remittance_id, S.logistics_partner_key, S.collection_id, S.remittance_date_key, S.remitted_amount, S.remittance_date, S.bank_reference, S.remittance_status);
 
 -- One row per reverse logistics operation
-MERGE `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_reverse_logistics` AS T
+MERGE `PROJECT_ID.ecommerce_gold.fact_reverse_logistics` AS T
 USING (
   SELECT
     s.reverse_id AS reverse_id,
@@ -1431,7 +1431,7 @@ USING (
     s.pickup_status AS pickup_status,
     CAST(s.pickup_date AS DATETIME) AS pickup_date,
     CAST(s.received_date AS DATETIME) AS received_date
-  FROM `project-d4c8338f-55fd-48a5-813.ecommerce_external.reverse_logistics` AS s
+  FROM `PROJECT_ID.ecommerce_external.reverse_logistics` AS s
   WHERE s.reverse_id IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY s.reverse_id
@@ -1458,32 +1458,32 @@ VALUES (S.reverse_id, S.order_id, S.shipment_id, S.logistics_partner_key, S.reve
 -- ============================================================================
 -- Gold table inventory. Expected table count: 38.
 SELECT table_name, table_type
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
+FROM `PROJECT_ID.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
 WHERE table_type = 'BASE TABLE'
 ORDER BY table_name;
 
 SELECT COUNT(*) AS gold_table_count
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
+FROM `PROJECT_ID.ecommerce_gold.INFORMATION_SCHEMA.TABLES`
 WHERE table_type = 'BASE TABLE';
 
 -- Sample checks after the MERGEs:
 SELECT 'fact_orders' AS table_name, COUNT(*) AS row_count
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_orders`
+FROM `PROJECT_ID.ecommerce_gold.fact_orders`
 UNION ALL
 SELECT 'fact_order_items', COUNT(*)
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_order_items`
+FROM `PROJECT_ID.ecommerce_gold.fact_order_items`
 UNION ALL
 SELECT 'fact_payment_transactions', COUNT(*)
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_payment_transactions`
+FROM `PROJECT_ID.ecommerce_gold.fact_payment_transactions`
 UNION ALL
 SELECT 'fact_seller_settlement_batches', COUNT(*)
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_seller_settlement_batches`
+FROM `PROJECT_ID.ecommerce_gold.fact_seller_settlement_batches`
 UNION ALL
 SELECT 'fact_shipments', COUNT(*)
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_shipments`
+FROM `PROJECT_ID.ecommerce_gold.fact_shipments`
 UNION ALL
 SELECT 'fact_cod_collections', COUNT(*)
-FROM `project-d4c8338f-55fd-48a5-813.ecommerce_gold.fact_cod_collections`;
+FROM `PROJECT_ID.ecommerce_gold.fact_cod_collections`;
 
 -- Dimension keys are deterministic FARM_FINGERPRINT values derived from the
 -- corresponding business IDs; the natural business IDs remain in dimension tables.
