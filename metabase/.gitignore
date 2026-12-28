@@ -1,0 +1,12 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+*.json
+secrets/
+credentials/
+
+# Local database backups and data
+*.dump
+pg_data/
+metabase-data/
